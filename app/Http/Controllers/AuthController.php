@@ -29,7 +29,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
           $user = Auth::user();
           if ($user->peran === 'admin'){
-            return admin()->intended('/dashboard');
+            return redirect()->intended('/dashboard');
           }
           return redirect()->intended('/dashboard');
        }
