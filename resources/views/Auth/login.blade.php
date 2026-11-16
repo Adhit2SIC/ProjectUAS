@@ -1,139 +1,140 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Cuciin.Cuy</title>
-    
-    <!-- CSS Template Spark Admin -->
+    <title>Masuk - Cuciin.Cuy</title>
+
     <link rel="stylesheet" href="{{ asset('assets/libs/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/libs/bootstrap-icons/bootstrap-icons.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/main.css') }}">
 
-    <!-- Blue -->
     <style>
         body {
-            /* Background Gradient Biru */
-            background: linear-gradient(135deg, #0d6efd 0%, #032830 100%);
+            background: linear-gradient(135deg, #0645f3 0%, #e2e8f0 100%);
         }
+
         .login-card {
-            border: none;
-            border-radius: 16px;
-            background: #ffffff;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 420px;
+            width: 100%;
+            border-radius: 1rem;
         }
-        .brand-icon {
-            background-color: #e7f1ff;
-            color: #0d6efd;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
+
+        .brand-badge {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #0d6efd 0%, #084298 100%);
+            color: #ffffff;
+            border-radius: 14px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-        }
-        .input-group-text {
-            background-color: #f0f5ff;
-            border-right: none;
-            color: #0d6efd;
-        }
-        .form-control {
-            border-left: none;
-            background-color: #f8faff;
-        }
-        .form-control:focus {
-            background-color: #ffffff;
-            border-color: #86b7fe;
-            box-shadow: none;
-        }
-        .btn-primary {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
-            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
-        }
-        .btn-primary:hover {
-            background-color: #0b5ed7;
-            border-color: #0a58ca;
+            font-size: 1.6rem;
         }
     </style>
 </head>
-<body class="d-flex align-items-center min-vh-100 py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-5 col-lg-4">
-                
-                <!-- CARD FORM LOGIN -->
-                <div class="card login-card p-4 p-md-5">
-                    
-                    <!-- BRANDING LOGO CUCIIN.CUY -->
-                    <div class="text-center mb-4">
-                        <div class="brand-icon mb-3 shadow-sm">
-                            <i class="bi bi-box-seam fs-2"></i>
-                        </div>
-                        <h3 class="fw-bold text-primary mb-1">Cuciin.Cuy</h3>
-                        <p class="text-muted small">Login Cuy</p>
+
+<body class="d-flex flex-column min-vh-100 justify-content-center align-items-center p-3">
+
+    <div class="card login-card border-0 shadow-lg">
+        <div class="card-body p-4 p-md-5">
+            <!-- HEADER BRAND -->
+            <div class="text-center mb-4">
+                <div class="brand-badge shadow-sm mb-3">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="2" width="18" height="20" rx="3"></rect>
+                        <line x1="3" y1="7" x2="21" y2="7"></line>
+                        <circle cx="7" cy="4.5" r="0.8" fill="currentColor"></circle>
+                        <circle cx="10" cy="4.5" r="0.8" fill="currentColor"></circle>
+                        <circle cx="12" cy="14.5" r="4.5"></circle>
+                        <path d="M9.5 15c1-1.2 2.5 1 5-0.5"></path>
+                    </svg>
+                </div>
+                <h4 class="fw-bold mb-1">Selamat Datang</h4>
+                <p class="text-muted small mb-0">Masuk ke akun <strong>Cuciin.Cuy</strong> Anda</p>
+            </div>
+
+            <!-- PESAN STATUS / LOGOUT -->
+            @if (session('status'))
+                <div class="alert alert-success small py-2 mb-3">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            <!-- FORM LOGIN -->
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+
+                <div class="mb-3">
+                    <label for="email" class="form-label small fw-semibold">Alamat Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <input type="email" id="email" name="email"
+                            class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}"
+                            placeholder="nama@email.com" required autofocus>
+                        @error('email')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
+                </div>
 
-                    <!-- ALERT PESAN ERROR LOGIN -->
-                    @if(session('error'))
-                        <div class="alert alert-danger alert-dismissible fade show small" role="alert">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ session('error') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    @endif
-
-                    <form action="{{ route('login.post') }}" method="POST">
-                        @csrf
-                        
-                        <!-- INPUT EMAIL -->
-                        <div class="mb-3">
-                            <label for="email" class="form-label small fw-semibold text-secondary">Alamat Email</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
-                                <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="nama@email.com" required autofocus>
-                            </div>
-                            @error('email')
-                                <div class="invalid-feedback d-block small">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- INPUT PASSWORD -->
-                        <div class="mb-3">
-                            <label for="password" class="form-label small fw-semibold text-secondary">Kata Sandi</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                                <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="••••••••" required>
-                            </div>
-                            @error('password')
-                                <div class="invalid-feedback d-block small">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- REMEMBER ME -->
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div class="form-check">
-                                <input type="checkbox" name="remember" class="form-check-input" id="remember">
-                                <label class="form-check-label small text-muted" for="remember">Ingat Saya</label>
-                            </div>
-                        </div>
-
-                        <!-- SUBMIT BUTTON -->
-                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold text-uppercase tracking-wider">
-                            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Sekarang
+                <div class="mb-3">
+                    <label for="password" class="form-label small fw-semibold">Kata Sandi</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input type="password" id="password" name="password"
+                            class="form-control @error('password') is-invalid @enderror"
+                            placeholder="Masukkan kata sandi" required>
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword"
+                            title="Lihat kata sandi">
+                            <i class="bi bi-eye" id="eyeIcon"></i>
                         </button>
-                    </form>
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
 
-                <!-- FOOTER -->
-                <div class="text-center mt-4">
-                    <p class="text-white-50 small">&copy; {{ date('Y') }} Cuciin.Cuy. All rights reserved.</p>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                        <label class="form-check-label small text-muted" for="remember">
+                            Ingat saya
+                        </label>
+                    </div>
                 </div>
 
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Sekarang
+                </button>
+            </form>
+
+            <hr class="my-4">
+
+            <div class="text-center">
+                <a href="{{ route('home') }}" class="text-decoration-none small text-muted">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali ke Halaman Utama
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- JS Template -->
     <script src="{{ asset('assets/libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            const isPassword = passwordInput.type === 'password';
+
+            passwordInput.type = isPassword ? 'text' : 'password';
+            eyeIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    </script>
 </body>
+
 </html>
