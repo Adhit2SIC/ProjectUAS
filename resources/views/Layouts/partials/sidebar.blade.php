@@ -76,12 +76,12 @@
             <div class="sidebar-menu-section">
                 <div class="sidebar-menu-title">Tata Kelola</div>
                 <ul class="sidebar-menu-list">
-                    <li class="sidebar-menu-item">
-                        <a href="#manage-layanan" class="sidebar-menu-link">
-                            <i class="bi bi-tags-fill"></i>
-                            <span>Manage Pelayanan</span>
-                        </a>
-                    </li>
+                   <li class="sidebar-menu-item">
+                    <a href="{{ route('layanan.index') }}" class="sidebar-menu-link {{ request()->routeIs('layanan.*') ? 'active' : '' }}">
+                     <i class="bi bi-tags-fill"></i>
+                      <span>Manage Pelayanan</span>
+               </a>
+           </li>
                     <li class="sidebar-menu-item">
                         <a href="#manage-user" class="sidebar-menu-link">
                             <i class="bi bi-people-fill"></i>

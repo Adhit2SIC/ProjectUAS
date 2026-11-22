@@ -2,40 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Layanan;
+use App\Models\Transaksi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+
 
 class HomeController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-      
+      $layanan = Schema::hasTable('layanan')
+            ? Layanan::orderBy('id', 'asc')->get()
+            : collect();
+
+        $kodeResi = trim((string) ($request->input('kode_resi') ?? $request->input('kode_transaksi') ?? $request->input('resi')));
         $hasilResi = null;
 
-        $layanan = collect([
-            (object) [
-                'nama_layanan' => 'Cuci Komplit Reguler',
-                'estimasi_hari' => '2',
-                'deskripsi' => 'Cuci bersih, kering, setrika uap, dan parfum eksklusif.',
-                'harga_per_kg' => 7000,
-            ],
-            (object) [
-                'nama_layanan' => 'Cuci Kilat Express',
-                'estimasi_hari' => '1',
-                'deskripsi' => 'Layanan prioritas selesai dalam 24 jam, bersih dan wangi.',
-                'harga_per_kg' => 12000,
-            ],
-            (object) [
-                'nama_layanan' => 'Setrika Saja',
-                'estimasi_hari' => 2,
-                'deskripsi' => 'Setrika uap rapi dan lipat siap masuk lemari.',
-                'harga_per_kg' => 5000,
-            ],
-    
-        ]);
-        return view('home', compact('layanan', 'hasilResi'));
+        if ($kodeResi !== '' && Schema::hasTable('transaksi')) {
+            $hasilResi = Transaksi::with('details.layanan')
+                ->where('kode_transaksi', $kodeResi)
+                ->first();
+        }
+
+        return view('home', compact('layanan', 'hasilResi', 'kodeResi'));
     }
 
 
