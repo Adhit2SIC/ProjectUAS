@@ -39,12 +39,7 @@
                             <span>{{ auth()->user()->peran === 'admin' ? 'Input Transaksi' : 'Pesan Laundry' }}</span>
                         </a>
                     </li>
-                    <li class="sidebar-menu-item">
-                        <a href="#status-pesanan" class="sidebar-menu-link">
-                            <i class="bi bi-box-seam-fill"></i>
-                            <span>Status Pesanan</span>
-                        </a>
-                    </li>
+                   
                     <li class="sidebar-menu-item">
                         <a href="{{ route('transaksi.index') }}"
                             class="sidebar-menu-link {{ request()->routeIs('transaksi.index', 'transaksi.show') ? 'active' : '' }}">
