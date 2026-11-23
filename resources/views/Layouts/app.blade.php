@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -246,10 +247,23 @@
         .footer-custom {
             border-top: 1px solid #e5e7eb;
         }
+
+        .navbar-custom form,
+        .navbar-custom .input-group {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+
+        .navbar-custom input.rounded-pill:focus {
+            border-color: #0d6efd !important;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12) !important;
+        }
     </style>
 
     @stack('styles')
 </head>
+
 <body>
 
     <!-- Ambient Glow Biru Lembut -->
@@ -274,7 +288,7 @@
         </div>
 
         <!-- Flash Alert Session -->
-        @if(session('success'))
+        @if (session('success'))
             <div class="alert cuy-pill-blue alert-dismissible fade show mb-4" role="alert">
                 <i class="bi bi-check-circle-fill text-primary me-2"></i>{{ session('success') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -299,4 +313,5 @@
 
     @stack('scripts')
 </body>
+
 </html>

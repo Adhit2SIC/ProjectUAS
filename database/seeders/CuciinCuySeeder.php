@@ -63,13 +63,25 @@ class CuciinCuySeeder extends Seeder
             'updated_at' => now(),
             ]);
 
-            $transaksiId = DB::table('transaksi')->insertGetId([
+              $pelangganId = DB::table('users')->insertGetId([
+            'name'          => 'Budi Santoso',
+            'email'         => 'pelanggan@cuciin.cuy',
+            'no_hp'         => '081298765432',
+            'alamat'        => 'Jl. HR Soebrantas No. 25, Pekanbaru',
+            'password'      => Hash::make('password'),
+            'peran'         => 'pelanggan',
+            'sisa_kuota_kg' => 10.00,
+            'created_at'    => now(),
+            'updated_at'    => now(),
+        ]);
+
+           $transaksiId = DB::table('transaksi')->insertGetId([
             'kode_transaksi' => 'TRX-2026001',
-            'user_id' => $pelangganId,
-            'metode_bayar' => 'kuota',
+            'user_id'        => $pelangganId,
+            'metode_bayar'   => 'kuota',
             'total_berat_kg' => 2.50,
-            'total_harga' => 0,
-            'status_cucian' => 'Dicuci',
+            'total_harga'    => 0,
+            'status_cucian'  => 'Dicuci',
             'catatan' => 'Pisahkan kemeja putih',
             'created_at' => now(),
             'updated_at' => now(),
@@ -108,5 +120,7 @@ class CuciinCuySeeder extends Seeder
                 'updated_at' => now(),
             ],
         ]);
+
+
     }
 }

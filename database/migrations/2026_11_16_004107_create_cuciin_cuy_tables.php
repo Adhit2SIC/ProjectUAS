@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // 1. Tambah kolom peran, kontak, & saldo kuota ke tabel users
+
         Schema::table('users', function (Blueprint $table) {
             $table->string('no_hp', 20)->nullable()->after('email');
             $table->text('alamat')->nullable()->after('no_hp');
@@ -19,7 +19,7 @@ return new class extends Migration
             $table->decimal('sisa_kuota_kg', 8, 2)->default(0)->after('peran');
         });
 
-        // 2. Tabel Daftar Paket Layanan Laundry
+
         Schema::create('layanan', function (Blueprint $table) {
             $table->id();
             $table->string('nama_layanan');
@@ -29,7 +29,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // 3. Tabel Paket Top-Up Saldo Kuota
+
         Schema::create('paket_kuota', function (Blueprint $table) {
             $table->id();
             $table->string('nama_paket');
@@ -39,7 +39,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // 4. Tabel Transaksi Cucian
+
         Schema::create('transaksi', function (Blueprint $table) {
             $table->id();
             $table->string('kode_transaksi')->unique();
@@ -52,7 +52,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // 5. Tabel Rincian Item Layanan per Transaksi
         Schema::create('detail_transaksi', function (Blueprint $table) {
             $table->id();
             $table->foreignId('transaksi_id')->constrained('transaksi')->cascadeOnDelete();
@@ -63,7 +62,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // 6. Tabel Riwayat Isi Ulang & Pemakaian Saldo Kuota
+
         Schema::create('riwayat_kuota', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
@@ -74,6 +73,8 @@ return new class extends Migration
             $table->string('keterangan')->nullable();
             $table->timestamps();
         });
+
+        
     }
 
     /**

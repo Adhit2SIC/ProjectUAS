@@ -32,12 +32,19 @@
     </div>
 
     <!-- Mid navbar: search pill -->
-    <div class="navbar-search-wrapper d-none d-md-flex">
-        <input type="text" class="navbar-search-input" placeholder="Cari kode nota atau nama pelanggan..." id="main-search">
-        <button class="navbar-search-btn" aria-label="Search">
-            <i class="bi bi-search"></i>
-        </button>
-    </div>
+  <form action="{{ route('transaksi.index') }}" method="GET" class="position-relative d-none d-md-block" style="width: 360px; border: none !important; background: transparent !important;">
+    <input type="text"
+           name="search"
+           value="{{ request('search') }}"
+           class="form-control rounded-pill ps-4 pe-5 shadow-none"
+           style="background-color: #ffffff; border: 1px solid #e2e8f0; height: 42px; font-size: 0.875rem;"
+           placeholder="Cari kode nota atau nama pelanggan...">
+    <button type="submit"
+            class="btn border-0 bg-transparent position-absolute top-50 end-0 translate-middle-y pe-3 text-secondary"
+            style="box-shadow: none;">
+        <i class="bi bi-search"></i>
+    </button>
+</form>
 
     <!-- Right actions -->
     <div class="navbar-actions">
