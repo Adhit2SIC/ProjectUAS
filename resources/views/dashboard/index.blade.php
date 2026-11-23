@@ -26,11 +26,12 @@
                         <i class="bi {{ $peran === 'admin' ? 'bi-wallet2' : 'bi-droplet-half' }} fs-5"></i>
                     </span>
                 </div>
-                @if($peran === 'admin')
-                    <div class="stat-value">Rp {{ number_format($stats['total_pendapatan'], 0, ',', '.') }}</div>
-                @else
-                    <div class="stat-value">{{ number_format($stats['sisa_kuota_kg'], 2) }} <span class="fs-6 fw-normal text-muted">Kg</span></div>
-                @endif
+                HTML
+@if($peran === 'admin')
+    <div class="stat-value">Rp {{ number_format($stats['total_pendapatan'] ?? 0, 0, ',', '.') }}</div>
+@else
+    <div class="stat-value">{{ number_format($stats['sisa_kuota_kg'] ?? (auth()->user()->sisa_kuota_kg ?? 0), 2) }} <span class="fs-6 fw-normal text-muted">Kg</span></div>
+@endif
                 <div class="mt-2 small fw-semibold">
                     <a href="#riwayat-pesanan" class="text-primary text-decoration-none">
                         <span>{{ $peran === 'admin' ? 'Lihat Laporan Omset' : 'Lihat Riwayat Transaksi' }}</span>
@@ -85,14 +86,13 @@
 
             <div class="row g-3">
                 @if($peran === 'admin')
-                    <div class="col-md-4">
-                        <a href="#transaksi" class="btn btn-primary-cuy w-100 py-3 d-flex align-items-center justify-content-center gap-2">
+                    <div class="col-md-4"><a href="{{ route('transaksi.create') }}" class="btn btn-primary-cuy w-100 py-3 d-flex align-items-center justify-content-center gap-2">
                             <i class="bi bi-plus-circle fs-5"></i>
                             <span>Input Pesanan Laundry</span>
                         </a>
                     </div>
                     <div class="col-md-4">
-                        <a href="#status-pesanan" class="btn btn-secondary-cuy w-100 py-3 d-flex align-items-center justify-content-center gap-2">
+                       <a href="{{ route('transaksi.index') }}" class="btn btn-secondary-cuy w-100 py-3 d-flex align-items-center justify-content-center gap-2">
                             <i class="bi bi-sliders fs-5 text-primary"></i>
                             <span>Manage Pesanan</span>
                         </a>

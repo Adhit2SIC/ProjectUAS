@@ -159,7 +159,7 @@
                 <div class="card-body pt-2 d-flex flex-column justify-content-between">
                     <div>
                         <div class="p-3 rounded-3 mb-3" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
-                            <div class="d-flex justify-content-between mb-2 small">
+                            <div class="d-flex justify-content-between mb-2 small"> 
                                 <span class="text-muted">Jumlah Item Layanan</span>
                                 <span class="fw-semibold text-dark" id="summary-jumlah-item">1 Item</span>
                             </div>

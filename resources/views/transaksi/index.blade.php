@@ -61,7 +61,7 @@
                             <div class="small text-muted">{{ $trx->created_at->format('d M Y, H:i') }}</div>
                         </td>
                         <td>
-    @php
+        @php
         $namaTampil    = $trx->user->name ?? 'Pelanggan Umum';
         $catatanTampil = $trx->catatan;
 
@@ -76,7 +76,7 @@
                 $catatanTampil = null;
             }
         }
-    @endphp
+        @endphp
 
     <div class="fw-semibold text-dark">{{ $namaTampil }}</div>
     @if($catatanTampil)

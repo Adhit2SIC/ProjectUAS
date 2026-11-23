@@ -112,6 +112,9 @@
                 <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
                     <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Sekarang
                 </button>
+                <div class="text-center mt-3 small text-muted">
+    Belum punya akun? <a href="{{ route('register') }}" class="text-primary fw-semibold text-decoration-none">Daftar Pelanggan Baru</a>
+</div>
             </form>
 
             <hr class="my-4">

@@ -14,6 +14,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
     Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
+    Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+    
 });
 
 Route::middleware('auth')->group(function () {
@@ -23,3 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('transaksi', TransaksiController::class)->except(['edit', 'update']);
 Route::patch('/transaksi/{transaksi}/status', [TransaksiController::class, 'updateStatus'])->name('transaksi.status');
 });
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
