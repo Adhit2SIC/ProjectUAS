@@ -61,11 +61,28 @@
                             <div class="small text-muted">{{ $trx->created_at->format('d M Y, H:i') }}</div>
                         </td>
                         <td>
-                            <div class="fw-semibold text-dark">{{ $trx->user->name ?? 'Pelanggan Umum' }}</div>
-                            <div class="small text-muted">
-                                {{ $trx->user ? ($trx->user->no_hp ?? 'Member') : ($trx->catatan ?: 'Walk-In') }}
-                            </div>
-                        </td>
+    @php
+        $namaTampil    = $trx->user->name ?? 'Pelanggan Umum';
+        $catatanTampil = $trx->catatan;
+
+        if (!$trx->user && $catatanTampil) {
+            $bersih = preg_replace('/^Pelanggan Umum:\s*/i', '', $catatanTampil);
+            if (str_contains($bersih, '|')) {
+                [$namaTamu, $sisaCatatan] = array_map('trim', explode('|', $bersih, 2));
+                $namaTampil    = $namaTamu !== '' ? $namaTamu : 'Pelanggan Umum';
+                $catatanTampil = $sisaCatatan !== '' ? $sisaCatatan : null;
+            } elseif (trim($bersih) !== '') {
+                $namaTampil    = trim($bersih);
+                $catatanTampil = null;
+            }
+        }
+    @endphp
+
+    <div class="fw-semibold text-dark">{{ $namaTampil }}</div>
+    @if($catatanTampil)
+        <div class="small text-muted">{{ $catatanTampil }}</div>
+    @endif
+</td>
                         <td>
                             @foreach($trx->details as $det)
                                 <div class="small">

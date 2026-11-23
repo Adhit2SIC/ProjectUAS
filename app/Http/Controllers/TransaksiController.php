@@ -86,7 +86,7 @@ class TransaksiController extends Controller
             if ($validated['tipe_pelanggan'] === 'member') {
                 $member = User::findOrFail($validated['user_id']);
             } else {
-                $catatan = 'Pelanggan Umum: ' . $validated['nama_umum'] . ($catatan !== '' ? ' | ' . $catatan : '');
+                $catatan = $validated['nama_umum'] . ($catatan !== '' ? ' | ' . $catatan : '');
             }
         } else {
             $member = $user;
