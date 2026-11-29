@@ -56,7 +56,7 @@
         <!-- Profile Dropdown -->
         <div class="dropdown ms-2">
             <button class="navbar-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="profile-dropdown">
-                <img src="{{ asset('assets/images/avatar.png') }}" alt="Foto Profil" class="navbar-profile-img">
+                
                 <span class="navbar-profile-name d-none d-md-inline">{{ auth()->user()->name ?? 'Admin 01' }}</span>
                 <i class="bi bi-chevron-down navbar-profile-caret"></i>
             </button>

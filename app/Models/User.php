@@ -35,4 +35,9 @@ class User extends Authenticatable
             'sisa_kuota_kg' => 'decimal:2',
         ];
     }
+
+    public function transaksi()
+{
+    return $this->hasMany(Transaksi::class, 'user_id');
+}
 }

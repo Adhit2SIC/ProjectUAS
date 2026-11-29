@@ -19,6 +19,11 @@ class Transaksi extends Model
         'total_harga',
         'status_cucian',
         'catatan',
+        'foto_cucian',
+        'bukti_bayar',
+        'status_bayar',
+        'is_express',
+        'biaya_express',
     ];
 
     public function user()

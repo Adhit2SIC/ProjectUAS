@@ -2,12 +2,12 @@
 
 @section('title', 'Nota ' . $transaksi->kode_transaksi)
 @section('page-title', 'Detail & Nota Transaksi')
-@section('page-subtitle', 'Rincian item layanan dari tabel transaksi & detail transaksi.')
+@section('page-subtitle', 'Rincian item layanan, dokumentasi foto, dan status pembayaran.')
 
 @section('page-actions')
     <div class="d-flex gap-2">
-        <a href="{{ route('transaksi.index') }}" class="btn btn-secondary-cuy">
-            <i class="bi bi-arrow-left me-1"></i> Kembali
+        <a href="{{ route('transaksi.pdf', $transaksi->id) }}" class="btn btn-outline-danger">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Unduh PDF
         </a>
         <button onclick="window.print()" class="btn btn-primary-cuy">
             <i class="bi bi-printer me-1"></i> Cetak Nota
@@ -28,7 +28,14 @@
                     <div class="small text-muted">Bukti Transaksi Resmi Laundry Kiloan</div>
                 </div>
                 <div class="text-end">
-                    <span class="badge cuy-pill-blue px-3 py-2 rounded-pill mb-2">{{ $transaksi->status_cucian }}</span>
+                    <div class="d-inline-flex gap-1 mb-2">
+                        @if($transaksi->is_express)
+                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                <i class="bi bi-lightning-charge-fill"></i> EXPRESS
+                            </span>
+                        @endif
+                        <span class="badge cuy-pill-blue px-3 py-2 rounded-pill">{{ $transaksi->status_cucian }}</span>
+                    </div>
                     <div class="fw-bold fs-5 text-cuy-blue">{{ $transaksi->kode_transaksi }}</div>
                     <div class="small text-muted">{{ $transaksi->created_at->format('d M Y, H:i') }} WIB</div>
                 </div>
@@ -41,8 +48,13 @@
                     <div class="small text-muted">{{ $transaksi->user->no_hp ?? '-' }}</div>
                 </div>
                 <div class="col-sm-6 text-sm-end">
-                    <div class="small text-muted">Metode Pembayaran</div>
-                    <div class="fw-bold text-dark text-capitalize">{{ $transaksi->metode_bayar }}</div>
+                    <div class="small text-muted">Metode &amp; Status Bayar</div>
+                    <div class="fw-bold text-dark text-uppercase">
+                        {{ $transaksi->metode_bayar }}
+                        <span class="badge {{ $transaksi->status_bayar === 'Lunas' ? 'bg-success' : 'bg-warning text-dark' }} ms-1">
+                            {{ $transaksi->status_bayar }}
+                        </span>
+                    </div>
                     <div class="small text-muted">Total Berat: <strong>{{ number_format($transaksi->total_berat_kg, 2) }} Kg</strong></div>
                 </div>
             </div>
@@ -66,13 +78,24 @@
                                 <td class="text-end fw-semibold">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
                             </tr>
                         @endforeach
+                        @if($transaksi->is_express && $transaksi->biaya_express > 0)
+                            <tr class="table-warning">
+                                <td colspan="3" class="fw-semibold">
+                                    <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Biaya Tambahan Layanan Express (+50%)
+                                </td>
+                                <td class="text-end fw-semibold">Rp {{ number_format($transaksi->biaya_express, 0, ',', '.') }}</td>
+                            </tr>
+                        @endif
                     </tbody>
                     <tfoot>
                         <tr>
                             <th colspan="3" class="text-end">Total Tagihan</th>
                             <th class="text-end fs-5 text-cuy-blue">
                                 @if($transaksi->metode_bayar === 'kuota')
-                                    Lunas (Potong Kuota {{ number_format($transaksi->total_berat_kg, 2) }} Kg)
+                                    Potong Kuota {{ number_format($transaksi->total_berat_kg, 2) }} Kg
+                                    @if($transaksi->biaya_express > 0)
+                                        + Rp {{ number_format($transaksi->biaya_express, 0, ',', '.') }}
+                                    @endif
                                 @else
                                     Rp {{ number_format($transaksi->total_harga, 0, ',', '.') }}
                                 @endif
@@ -88,6 +111,48 @@
                 </div>
             @endif
 
+            <!-- Dokumentasi Foto Cucian & Bukti Pembayaran -->
+            @if($transaksi->foto_cucian || $transaksi->bukti_bayar)
+                <div class="row g-3 mb-3 no-print">
+                    @if($transaksi->foto_cucian)
+                        <div class="col-md-6">
+                            <div class="p-2 border rounded-3 text-center">
+                                <div class="small fw-semibold text-muted mb-2">Foto Kondisi Cucian</div>
+                                <a href="{{ asset('storage/' . $transaksi->foto_cucian) }}" target="_blank">
+                                    <img src="{{ asset('storage/' . $transaksi->foto_cucian) }}" alt="Foto Cucian"
+                                         class="img-fluid rounded" style="max-height: 180px; object-fit: cover;">
+                                </a>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($transaksi->bukti_bayar)
+                        <div class="col-md-6">
+                            <div class="p-2 border rounded-3 text-center">
+                                <div class="small fw-semibold text-muted mb-2">Bukti Pembayaran Cashless</div>
+                                <a href="{{ asset('storage/' . $transaksi->bukti_bayar) }}" target="_blank">
+                                    <img src="{{ asset('storage/' . $transaksi->bukti_bayar) }}" alt="Bukti Bayar"
+                                         class="img-fluid rounded" style="max-height: 180px; object-fit: cover;">
+                                </a>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            @if(auth()->user()->peran === 'admin' && $transaksi->status_bayar !== 'Lunas')
+                <div class="alert alert-warning d-flex justify-content-between align-items-center no-print">
+                    <span class="small fw-semibold">Pembayaran cashless ini belum dikonfirmasi Lunas.</span>
+                    <form action="{{ route('transaksi.verifikasi_bayar', $transaksi->id) }}" method="POST" class="m-0">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="bi bi-check-circle me-1"></i> Verifikasi Lunas
+                        </button>
+                    </form>
+                </div>
+            @endif
+
             <div class="text-center small text-muted pt-3 border-top">
                 Gunakan kode nota <strong>{{ $transaksi->kode_transaksi }}</strong> untuk memantau status pengerjaan cucian Anda.
             </div>
@@ -99,7 +164,7 @@
 @push('styles')
 <style>
     @media print {
-        .sidebar-wrapper, .navbar-custom, .page-header, .footer-custom, .ambient-glow-dashboard {
+        .sidebar-wrapper, .navbar-custom, .page-header, .footer-custom, .ambient-glow-dashboard, .no-print {
             display: none !important;
         }
         .main-wrapper {

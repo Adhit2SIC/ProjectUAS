@@ -2,7 +2,7 @@
 
 @section('title', 'Input Transaksi')
 @section('page-title', auth()->user()->peran === 'admin' ? 'Input Transaksi Laundry (Kasir)' : 'Buat Pesanan Mandiri')
-@section('page-subtitle', 'Tambahkan satu atau beberapa paket layanan dalam satu nota transaksi.')
+@section('page-subtitle', 'Tambahkan paket layanan, opsi Express, dokumentasi foto, dan metode pembayaran.')
 
 @section('page-actions')
     <a href="{{ route('transaksi.index') }}" class="btn btn-secondary-cuy d-inline-flex align-items-center gap-2">
@@ -12,10 +12,10 @@
 @endsection
 
 @section('content')
-<form action="{{ route('transaksi.store') }}" method="POST">
+<form action="{{ route('transaksi.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row g-4">
-        <!-- Kolom Kiri (8 Kolom): Data Pelanggan & Daftar Item Layanan -->
+        <!-- Kolom Kiri -->
         <div class="col-lg-8">
             <div class="card h-100">
                 <div class="card-header d-flex align-items-center justify-content-between">
@@ -83,7 +83,7 @@
                         </button>
                     </div>
 
-                    <div class="table-responsive mb-4">
+                    <div class="table-responsive mb-3">
                         <table class="table table-bordered align-middle mb-0" id="tabel-items">
                             <thead class="table-light">
                                 <tr>
@@ -120,12 +120,29 @@
                         </table>
                     </div>
 
-                    <div class="row g-3 mb-4">
+                    <!-- Opsi Layanan Express -->
+                    <div class="p-3 rounded-3 mb-4 d-flex align-items-center justify-content-between"
+                         style="background-color: #fffbeb; border: 1px solid #fde68a;">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="is_express" name="is_express" value="1"
+                                   {{ old('is_express') ? 'checked' : '' }}>
+                            <label class="form-check-label fw-bold text-dark ms-1" for="is_express">
+                                <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Layanan Express Kilat (Selesai 6 Jam)
+                            </label>
+                            <div class="small text-muted ms-1">Prioritas pengerjaan cepat dengan tambahan biaya layanan +50%.</div>
+                        </div>
+                        <span class="badge bg-warning text-dark fw-semibold">+50%</span>
+                    </div>
+
+                    <!-- Metode Bayar & Catatan -->
+                    <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="metode_bayar" class="form-label fw-semibold">Metode Pembayaran <span class="text-danger">*</span></label>
                             <select id="metode_bayar" name="metode_bayar"
                                     class="form-select @error('metode_bayar') is-invalid @enderror" required>
                                 <option value="tunai" {{ old('metode_bayar') === 'tunai' ? 'selected' : '' }}>Tunai (Cash)</option>
+                                <option value="qris" {{ old('metode_bayar') === 'qris' ? 'selected' : '' }}>Cashless — QRIS</option>
+                                <option value="transfer" {{ old('metode_bayar') === 'transfer' ? 'selected' : '' }}>Cashless — Transfer Bank</option>
                                 <option value="kuota" {{ old('metode_bayar') === 'kuota' ? 'selected' : '' }}>Potong Sisa Kuota Kiloan (Kg)</option>
                             </select>
                             @error('metode_bayar') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -135,6 +152,29 @@
                             <label for="catatan" class="form-label fw-semibold">Catatan Khusus (Opsional)</label>
                             <input type="text" id="catatan" name="catatan" value="{{ old('catatan') }}"
                                    class="form-control" placeholder="Contoh: Pisahkan baju putih">
+                        </div>
+                    </div>
+
+                    <!-- Upload Foto Cucian & Bukti Pembayaran -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="foto_cucian" class="form-label fw-semibold">
+                                <i class="bi bi-camera text-primary me-1"></i> Foto Kondisi Cucian (Opsional)
+                            </label>
+                            <input type="file" id="foto_cucian" name="foto_cucian" accept="image/*"
+                                   class="form-control @error('foto_cucian') is-invalid @enderror">
+                            <div class="form-text">Dokumentasi pakaian masuk (maks. 3 MB).</div>
+                            @error('foto_cucian') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="col-md-6 d-none" id="box-bukti-bayar">
+                            <label for="bukti_bayar" class="form-label fw-semibold">
+                                <i class="bi bi-receipt-cutoff text-success me-1"></i> Bukti Transfer / QRIS
+                            </label>
+                            <input type="file" id="bukti_bayar" name="bukti_bayar" accept="image/*"
+                                   class="form-control @error('bukti_bayar') is-invalid @enderror">
+                            <div class="form-text">BCA 1234567890 a.n. Cuciin Cuy (maks. 3 MB).</div>
+                            @error('bukti_bayar') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                     </div>
 
@@ -150,7 +190,7 @@
             </div>
         </div>
 
-        <!-- Kolom Kanan (4 Kolom): Ringkasan Total Nota -->
+        <!-- Kolom Kanan: Ringkasan Total Nota -->
         <div class="col-lg-4">
             <div class="card h-100">
                 <div class="card-header">
@@ -159,13 +199,21 @@
                 <div class="card-body pt-2 d-flex flex-column justify-content-between">
                     <div>
                         <div class="p-3 rounded-3 mb-3" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
-                            <div class="d-flex justify-content-between mb-2 small"> 
+                            <div class="d-flex justify-content-between mb-2 small">
                                 <span class="text-muted">Jumlah Item Layanan</span>
                                 <span class="fw-semibold text-dark" id="summary-jumlah-item">1 Item</span>
                             </div>
-                            <div class="d-flex justify-content-between mb-3 small">
+                            <div class="d-flex justify-content-between mb-2 small">
                                 <span class="text-muted">Total Berat Cucian</span>
                                 <span class="fw-semibold text-dark" id="summary-total-berat">1.00 Kg</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2 small">
+                                <span class="text-muted">Subtotal Layanan</span>
+                                <span class="fw-semibold text-dark" id="summary-subtotal">Rp 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3 small d-none" id="row-biaya-express">
+                                <span class="text-warning-emphasis fw-semibold"><i class="bi bi-lightning-charge-fill text-warning"></i> Biaya Express (+50%)</span>
+                                <span class="fw-semibold text-dark" id="summary-biaya-express">Rp 0</span>
                             </div>
                             <div class="pt-3 border-top d-flex justify-content-between align-items-center">
                                 <span class="fw-bold text-dark">Total Bayar</span>
@@ -182,7 +230,7 @@
 
                     <div class="mt-3 small text-muted">
                         <i class="bi bi-receipt text-primary me-1"></i>
-                        Setiap baris layanan akan tersimpan ke tabel detail transaksi.
+                        Nota transaksi beserta dokumentasi foto dapat langsung dicetak setelah disimpan.
                     </div>
                 </div>
             </div>
@@ -193,10 +241,12 @@
 
 @push('scripts')
 <script>
-    const containerItems = document.getElementById('container-items');
-    const btnTambahItem  = document.getElementById('btn-tambah-item');
-    const metodeSelect   = document.getElementById('metode_bayar');
-    let itemIndex        = 1;
+    const containerItems  = document.getElementById('container-items');
+    const btnTambahItem   = document.getElementById('btn-tambah-item');
+    const metodeSelect    = document.getElementById('metode_bayar');
+    const expressCheckbox = document.getElementById('is_express');
+    const boxBuktiBayar   = document.getElementById('box-bukti-bayar');
+    let itemIndex         = 1;
 
     const opsiLayananHTML = `
         <option value="" data-harga="0" disabled selected>-- Pilih Layanan --</option>
@@ -207,7 +257,6 @@
         @endforeach
     `;
 
-    // Toggle tipe pelanggan member vs umum (khusus admin)
     const radioMember = document.getElementById('tipe_member');
     const radioUmum   = document.getElementById('tipe_umum');
     const boxMember   = document.getElementById('box_member');
@@ -229,9 +278,9 @@
     }
 
     function hitungSemua() {
-        const rows       = containerItems.querySelectorAll('.item-row');
-        let totalBerat   = 0;
-        let totalHarga   = 0;
+        const rows     = containerItems.querySelectorAll('.item-row');
+        let totalBerat = 0;
+        let subtotalRp = 0;
 
         rows.forEach((row) => {
             const select = row.querySelector('.select-layanan');
@@ -245,21 +294,43 @@
 
             cell.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
             totalBerat += berat;
-            totalHarga += subtotal;
+            subtotalRp += subtotal;
 
             btnDel.disabled = rows.length === 1;
         });
 
+        const isExpress    = expressCheckbox.checked;
+        const biayaExpress = isExpress ? Math.round(subtotalRp * 0.5) : 0;
+        const grandTotal   = subtotalRp + biayaExpress;
+
         document.getElementById('summary-jumlah-item').textContent = rows.length + ' Item';
         document.getElementById('summary-total-berat').textContent = totalBerat.toFixed(2) + ' Kg';
+        document.getElementById('summary-subtotal').textContent    = 'Rp ' + subtotalRp.toLocaleString('id-ID');
+
+        const rowExpress = document.getElementById('row-biaya-express');
+        if (isExpress) {
+            rowExpress.classList.remove('d-none');
+            document.getElementById('summary-biaya-express').textContent = 'Rp ' + biayaExpress.toLocaleString('id-ID');
+        } else {
+            rowExpress.classList.add('d-none');
+        }
+
+        // Tampilkan upload bukti bayar jika QRIS atau Transfer
+        if (metodeSelect.value === 'qris' || metodeSelect.value === 'transfer') {
+            boxBuktiBayar.classList.remove('d-none');
+        } else {
+            boxBuktiBayar.classList.add('d-none');
+        }
 
         const infoKuota = document.getElementById('info-kuota-box');
         if (metodeSelect.value === 'kuota') {
-            document.getElementById('summary-total-harga').textContent  = 'Potong Kuota';
+            document.getElementById('summary-total-harga').textContent  = isExpress
+                ? 'Kuota + Rp ' + biayaExpress.toLocaleString('id-ID')
+                : 'Potong Kuota';
             document.getElementById('summary-potong-kuota').textContent = totalBerat.toFixed(2) + ' Kg';
             infoKuota.classList.remove('d-none');
         } else {
-            document.getElementById('summary-total-harga').textContent = 'Rp ' + totalHarga.toLocaleString('id-ID');
+            document.getElementById('summary-total-harga').textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
             infoKuota.classList.add('d-none');
         }
     }
@@ -289,19 +360,13 @@
         hitungSemua();
     });
 
-    containerItems.addEventListener('change', function (e) {
-        if (e.target.classList.contains('select-layanan')) {
-            hitungSemua();
-        }
+    containerItems.addEventListener('change', (e) => {
+        if (e.target.classList.contains('select-layanan')) hitungSemua();
     });
-
-    containerItems.addEventListener('input', function (e) {
-        if (e.target.classList.contains('input-berat')) {
-            hitungSemua();
-        }
+    containerItems.addEventListener('input', (e) => {
+        if (e.target.classList.contains('input-berat')) hitungSemua();
     });
-
-    containerItems.addEventListener('click', function (e) {
+    containerItems.addEventListener('click', (e) => {
         const btn = e.target.closest('.btn-hapus-item');
         if (btn && !btn.disabled) {
             btn.closest('.item-row').remove();
@@ -310,6 +375,7 @@
     });
 
     metodeSelect.addEventListener('change', hitungSemua);
+    expressCheckbox.addEventListener('change', hitungSemua);
     hitungSemua();
 </script>
 @endpush
