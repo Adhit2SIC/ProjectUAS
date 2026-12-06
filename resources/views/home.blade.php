@@ -296,6 +296,75 @@
             align-items: center;
             justify-content: center;
         }
+
+        @media (max-width: 575.98px) {
+            .ambient-glow {
+                left: -6rem;
+                width: 100vw;
+                max-width: 26rem;
+            }
+
+            .navbar-minimal {
+                padding-top: 1rem;
+                padding-bottom: 1rem;
+            }
+
+            .hero-section {
+                padding-top: 1.5rem;
+                padding-bottom: 2.5rem;
+            }
+
+            .hero-title {
+                font-size: clamp(2rem, 8vw, 2.35rem);
+            }
+
+            .hero-subtitle {
+                padding-inline: 0.25rem;
+                font-size: 0.95rem;
+                line-height: 1.55;
+            }
+
+            .update-pill {
+                max-width: 100%;
+                flex-wrap: wrap;
+                justify-content: center;
+                padding: 0.45rem 0.75rem;
+                font-size: 0.75rem;
+                text-align: center;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            .hero-actions .btn {
+                width: min(100%, 20rem);
+            }
+
+            .app-frame-wrapper,
+            .app-frame {
+                width: 100%;
+            }
+
+            .app-frame-topbar {
+                padding: 0.85rem 1rem;
+            }
+
+            .app-frame-content {
+                padding: 1rem !important;
+            }
+
+            .status-alert-blue {
+                align-items: flex-start !important;
+                padding: 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            .status-alert-blue i {
+                flex-shrink: 0;
+                margin-top: 0.1rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -380,7 +449,7 @@
             </p>
 
             <!-- Dua Tombol Aksi Sejajar -->
-            <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+            <div class="hero-actions d-flex justify-content-center align-items-center gap-2 mb-3">
                 @auth
                     <a href="{{ url('/dashboard') }}" class="btn btn-cuy-primary">Buka Dashboard</a>
                     <a href="#layanan" class="btn btn-cuy-secondary">Lihat Paket Layanan</a>
@@ -423,7 +492,7 @@
                 </div>
 
                 <!-- Isi Bingkai Aplikasi -->
-                <div class="p-4 p-md-5">
+                <div class="app-frame-content p-4 p-md-5">
                     <!-- Banner Status Operasional (Biru) -->
                     <div class="status-alert-blue d-flex align-items-center gap-2 mb-4">
                         <i class="bi bi-check-circle-fill text-primary fs-5"></i>

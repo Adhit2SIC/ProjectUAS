@@ -170,10 +170,11 @@
                         <div class="col-md-6 d-none" id="box-bukti-bayar">
                             <label for="bukti_bayar" class="form-label fw-semibold">
                                 <i class="bi bi-receipt-cutoff text-success me-1"></i> Bukti Transfer / QRIS
+                                <span id="bukti-bayar-wajib" class="text-danger d-none">*</span>
                             </label>
                             <input type="file" id="bukti_bayar" name="bukti_bayar" accept="image/*"
                                    class="form-control @error('bukti_bayar') is-invalid @enderror">
-                            <div class="form-text">BCA 1234567890 a.n. Cuciin Cuy (maks. 3 MB).</div>
+                            <div class="form-text">Wajib untuk QRIS dan transfer (maks. 3 MB).</div>
                             @error('bukti_bayar') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                     </div>
@@ -246,6 +247,8 @@
     const metodeSelect    = document.getElementById('metode_bayar');
     const expressCheckbox = document.getElementById('is_express');
     const boxBuktiBayar   = document.getElementById('box-bukti-bayar');
+    const buktiBayarInput = document.getElementById('bukti_bayar');
+    const buktiBayarWajib = document.getElementById('bukti-bayar-wajib');
     let itemIndex         = 1;
 
     const opsiLayananHTML = `
@@ -321,6 +324,9 @@
         } else {
             boxBuktiBayar.classList.add('d-none');
         }
+        const buktiBayarDiperlukan = ['qris', 'transfer'].includes(metodeSelect.value);
+        buktiBayarInput.required = buktiBayarDiperlukan;
+        buktiBayarWajib.classList.toggle('d-none', !buktiBayarDiperlukan);
 
         const infoKuota = document.getElementById('info-kuota-box');
         if (metodeSelect.value === 'kuota') {

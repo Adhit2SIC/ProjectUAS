@@ -64,7 +64,7 @@ class TransaksiController extends Controller
             'is_express'         => 'nullable|boolean',
             'catatan'            => 'nullable|string|max:255',
             'foto_cucian'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
-            'bukti_bayar'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'bukti_bayar'        => 'required_if:metode_bayar,qris,transfer|image|mimes:jpg,jpeg,png,webp|max:3072',
         ];
 
         if ($user->peran === 'admin') {
@@ -82,6 +82,7 @@ class TransaksiController extends Controller
             'nama_umum.required_if'       => 'Nama pelanggan umum wajib diisi.',
             'foto_cucian.image'           => 'Foto cucian harus berupa file gambar (JPG/PNG/WEBP).',
             'foto_cucian.max'             => 'Ukuran foto cucian maksimal 3 MB.',
+            'bukti_bayar.required_if'     => 'Bukti pembayaran wajib diunggah untuk pembayaran QRIS atau transfer.',
             'bukti_bayar.image'           => 'Bukti pembayaran harus berupa file gambar (JPG/PNG/WEBP).',
             'bukti_bayar.max'             => 'Ukuran bukti pembayaran maksimal 3 MB.',
         ]);
