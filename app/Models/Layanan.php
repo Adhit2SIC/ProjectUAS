@@ -13,6 +13,7 @@ class Layanan extends Model
 
     protected $fillable = [
         'nama_layanan',
+        'deskripsi',
         'harga_per_kg',
         'estimasi_hari',
 

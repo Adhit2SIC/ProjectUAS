@@ -119,15 +119,23 @@
     </div>
 
     <!-- Kartu Profil Bawah Sidebar -->
- <div class="p-3 mt-auto">
-        <div class="rounded-4 px-3 py-3 text-white"
-             style="background-color: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24);">
-            <div class="fw-bold text-truncate" style="font-size: 0.95rem; line-height: 1.3;">
-                {{ auth()->user()->name }}
-            </div>
-            <div class="text-truncate mt-1" style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.82);">
-                {{ ucfirst(auth()->user()->peran) }} &bull; Cuciin.Cuy
-            </div>
+<div class="sidebar-profile overflow-hidden">
+        <div class="w-100 overflow-hidden">
+            <div class="sidebar-profile-name text-truncate">{{ auth()->user()->name }}</div>
+            <div class="sidebar-profile-email text-truncate">{{ ucfirst(auth()->user()->peran) }} &bull; Cuciin.Cuy</div>
         </div>
     </div>
 </aside>
+
+<style>
+    /* Sembunyikan profil bawah otomatis saat lebar sidebar mengecil (< 150px) */
+    aside, .sidebar, #sidebar {
+        container-type: inline-size;
+    }
+
+    @container (max-width: 150px) {
+        .sidebar-profile {
+            display: none !important;
+        }
+    }
+</style>

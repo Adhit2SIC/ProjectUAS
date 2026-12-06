@@ -13,10 +13,7 @@
 
         <!-- Quick Actions Dropdown -->
         <div class="dropdown ms-2">
-            <button class="btn-quick-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="quick-actions-dropdown">
-                <i class="bi bi-plus-lg"></i>
-                <span>Aksi Cepat</span>
-            </button>
+            
             <ul class="dropdown-menu dropdown-menu-quick-action" aria-labelledby="quick-actions-dropdown">
                 <li class="dropdown-header">Pintasan Cuciin.Cuy</li>
                 @if((auth()->user()->peran ?? 'admin') === 'admin')

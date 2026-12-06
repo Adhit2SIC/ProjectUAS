@@ -7,7 +7,6 @@ use App\Models\Transaksi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
-
 class HomeController extends Controller
 {
     /**
@@ -15,9 +14,10 @@ class HomeController extends Controller
      */
     public function index(Request $request)
     {
-      $layanan = Schema::hasTable('layanan')
-            ? Layanan::orderBy('id', 'asc')->get()
-            : collect();
+        $layanan = Schema::hasTable('layanan')
+              ? Layanan::orderBy('id', 'asc')->get()
+              : collect();
+        $paketKuota = TopupController::daftarPaket();
 
         $kodeResi = trim((string) ($request->input('kode_resi') ?? $request->input('kode_transaksi') ?? $request->input('resi')));
         $hasilResi = null;
@@ -28,9 +28,8 @@ class HomeController extends Controller
                 ->first();
         }
 
-        return view('home', compact('layanan', 'hasilResi', 'kodeResi'));
+        return view('home', compact('layanan', 'paketKuota', 'hasilResi', 'kodeResi'));
     }
-
 
     /**
      * Show the form for creating a new resource.

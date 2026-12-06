@@ -476,30 +476,32 @@
 
     <!-- Daftar Layanan Laundry -->
     <section id="layanan" class="py-5 border-top bg-light bg-opacity-50">
-        <div class="container py-3" style="max-width: 960px;">
+        <div class="container py-3" style="max-width: 1080px;">
             <div class="text-center mb-5">
                 <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
                     <i class="bi bi-droplet-half me-1"></i> Daftar Layanan
                 </span>
                 <h2 class="fw-bold">Tarif Kiloan &amp; Estimasi Waktu</h2>
-                <p class="text-muted small mb-0">Informasi paket pencucian beserta estimasi lama pengerjaan[cite: 21].</p>
+                <p class="text-muted small mb-0">Informasi paket pencucian beserta estimasi lama pengerjaan.</p>
             </div>
 
             <div class="row g-4">
                 @foreach(($layanan ?? collect()) as $index => $item)
-                    <div class="col-md-4">
-                        <div class="clean-service-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="clean-service-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <div class="service-icon-box">
-                                        @if($index === 0)
+                                        @if(str_contains(strtolower($item->nama_layanan), 'komplit'))
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <rect x="3" y="2" width="18" height="20" rx="3"></rect>
                                                 <line x1="3" y1="7" x2="21" y2="7"></line>
                                                 <circle cx="12" cy="14.5" r="4"></circle>
                                             </svg>
-                                        @elseif($index === 1)
+                                        @elseif(str_contains(strtolower($item->nama_layanan), 'kilat'))
                                             <i class="bi bi-lightning-charge-fill fs-5"></i>
+                                        @elseif(str_contains(strtolower($item->nama_layanan), 'kering lipat'))
+                                            <i class="bi bi-basket2-fill fs-5"></i>
                                         @else
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M12 7a2 2 0 1 0-2-2"></path>
@@ -512,7 +514,9 @@
                                     </span>
                                 </div>
                                 <h5 class="fw-bold mb-2">{{ $item->nama_layanan }}</h5>
-                                <p class="text-muted small mb-4">{{ $item->deskripsi }}</p>
+                                <p class="text-muted small mb-4">
+                                    {{ $item->deskripsi ?: 'Layanan laundry dengan proses rapi dan transparan.' }}
+                                </p>
                             </div>
                             <div class="pt-3 border-top d-flex justify-content-between align-items-baseline">
                                 <span class="text-muted small">Tarif</span>
@@ -532,39 +536,36 @@
     <section id="paket-kuota" class="py-5 border-top">
         <div class="container py-3" style="max-width: 960px;">
             <div class="row align-items-center g-4">
-                <div class="col-lg-5">
+                <div class="col-lg-4">
                     <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-2">
                         <i class="bi bi-basket2 me-1"></i> Saldo Kuota Kiloan
                     </span>
                     <h3 class="fw-bold mb-3">Isi Kuota Sekali, Cuci Kapan Saja</h3>
                     <p class="text-muted small mb-4" style="line-height: 1.65;">
-                        Lebih hemat untuk kebutuhan rutin. Saldo kuota otomatis terpotong sesuai berat cucian pada setiap transaksi Anda[cite: 18, 22].
+                        Lebih hemat untuk kebutuhan rutin. Saldo kuota otomatis terpotong sesuai berat cucian pada setiap transaksi Anda.
                     </p>
                     <a href="{{ route('login') }}" class="btn btn-cuy-primary">Cek Sisa Kuota di Dashboard</a>
                 </div>
 
-                <div class="col-lg-7">
+                <div class="col-lg-8">
                     <div class="row g-3">
-                        <div class="col-sm-6">
-                            <div class="clean-service-card p-4 h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold"><i class="bi bi-droplet-fill text-primary me-1"></i> Paket Hemat 15 Kg</span>
-                                    <span class="badge bg-primary">15 Kg</span>
+                        @foreach(($paketKuota ?? []) as $index => $paket)
+                            <div class="col-md-4">
+                                <div class="clean-service-card p-4 h-100">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold">
+                                            <i class="{{ $index === 2 ? 'bi bi-stars' : 'bi bi-droplet-fill' }} text-primary me-1"></i>
+                                            Paket {{ $index === 0 ? 'Hemat' : ($index === 1 ? 'Reguler' : 'Keluarga') }} {{ $paket['kg'] }} Kg
+                                        </span>
+                                        <span class="badge bg-primary">{{ $paket['kg'] }} Kg</span>
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        Rp {{ number_format($paket['harga'] / $paket['kg'], 0, ',', '.') }} per kilogram.
+                                    </p>
+                                    <div class="fs-4 fw-bold text-primary">Rp {{ number_format($paket['harga'], 0, ',', '.') }}</div>
                                 </div>
-                                <p class="text-muted small mb-3">Hemat Rp 15.000 dibanding tarif reguler.</p>
-                                <div class="fs-4 fw-bold text-primary">Rp 90.000</div>
                             </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="clean-service-card p-4 h-100">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold"><i class="bi bi-stars text-primary me-1"></i> Paket Keluarga 30 Kg</span>
-                                    <span class="badge bg-primary">30 Kg</span>
-                                </div>
-                                <p class="text-muted small mb-3">Hemat Rp 40.000 untuk kebutuhan bulanan.</p>
-                                <div class="fs-4 fw-bold text-primary">Rp 170.000</div>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
