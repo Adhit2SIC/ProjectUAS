@@ -44,14 +44,18 @@ class TopupController extends Controller
         $rules = [
             'paket_kg'     => 'required|in:5,10,25',
             'metode_bayar' => 'required|in:tunai,qris,transfer',
-            'bukti_bayar'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'bukti_bayar'  => 'required_if:metode_bayar,qris,transfer|image|mimes:jpg,jpeg,png,webp|max:3072',
         ];
 
         if ($user->peran === 'admin') {
             $rules['user_id'] = 'required|exists:users,id';
         }
 
-        $validated    = $request->validate($rules);
+        $validated    = $request->validate($rules, [
+            'bukti_bayar.required_if' => 'Bukti pembayaran wajib diunggah untuk pembayaran QRIS atau transfer.',
+            'bukti_bayar.image' => 'Bukti pembayaran harus berupa file gambar (JPG/PNG/WEBP).',
+            'bukti_bayar.max' => 'Ukuran bukti pembayaran maksimal 3 MB.',
+        ]);
         $paketDipilih = $pakets->firstWhere('kg', (int) $validated['paket_kg']);
         $targetMember = $user->peran === 'admin' ? User::findOrFail($validated['user_id']) : $user;
 
@@ -86,6 +90,12 @@ class TopupController extends Controller
     public function verifikasi(TopupKuota $topup)
     {
         abort_if(Auth::user()->peran !== 'admin', 403);
+
+        if (in_array($topup->metode_bayar, ['qris', 'transfer'], true) && ! $topup->bukti_bayar) {
+            return back()->withErrors([
+                'bukti_bayar' => 'Bukti pembayaran wajib diunggah untuk pembayaran QRIS atau transfer.',
+            ]);
+        }
 
         if ($topup->status !== 'Berhasil') {
             DB::transaction(function () use ($topup) {

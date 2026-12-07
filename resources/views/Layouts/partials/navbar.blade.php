@@ -51,36 +51,35 @@
         </button>
 
         <!-- Profile Dropdown -->
-        <div class="dropdown ms-2">
-            <button class="navbar-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="profile-dropdown">
-                
-                <span class="navbar-profile-name d-none d-md-inline">{{ auth()->user()->name ?? 'Admin 01' }}</span>
-                <i class="bi bi-chevron-down navbar-profile-caret"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown">
-                <li class="dropdown-header">Halo, {{ auth()->user()->name ?? 'Pengguna' }}!</li>
-                <li>
-                    <span class="dropdown-item-text small text-muted">
-                        Peran: <strong class="text-primary text-capitalize">{{ auth()->user()->peran ?? 'admin' }}</strong>
-                    </span>
-                </li>
-                @if((auth()->user()->peran ?? 'admin') === 'pelanggan')
-                    <li>
-                        <span class="dropdown-item-text small text-muted">
-                            Sisa Kuota: <strong class="text-primary">{{ number_format(auth()->user()->sisa_kuota_kg ?? 0, 2) }} Kg</strong>
-                        </span>
-                    </li>
-                @endif
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                    <form action="{{ route('logout') }}" method="POST" class="m-0">
-                        @csrf
-                        <button type="submit" class="dropdown-item text-danger">
-                            <i class="bi bi-box-arrow-right"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </div>
+       <div class="dropdown ms-2">
+    <button class="navbar-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="profile-dropdown">
+        <span class="navbar-profile-name d-none d-md-inline">{{ auth()->user()->name ?? 'Admin 01' }}</span>
+        <i class="bi bi-chevron-down navbar-profile-caret"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown" style="min-width: 240px;">
+        <li class="dropdown-header text-wrap lh-sm">Halo, {{ auth()->user()->name ?? 'Pengguna' }}!</li>
+        <li>
+            <span class="dropdown-item-text small text-muted">
+                Peran: <strong class="text-primary text-capitalize">{{ auth()->user()->peran ?? 'admin' }}</strong>
+            </span>
+        </li>
+        @if((auth()->user()->peran ?? 'admin') === 'pelanggan')
+        <li>
+            <span class="dropdown-item-text small text-muted">
+                Sisa Kuota: <strong class="text-primary">{{ number_format(auth()->user()->sisa_kuota_kg ?? 0, 2) }} Kg</strong>
+            </span>
+        </li>
+        @endif
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <form action="{{ route('logout') }}" method="POST" class="m-0">
+                @csrf
+                <button type="submit" class="dropdown-item text-danger">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </li>
+    </ul>
+</div>
     </div>
 </header>

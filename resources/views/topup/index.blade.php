@@ -51,16 +51,22 @@
 
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Metode Pembayaran <span class="text-danger">*</span></label>
-                    <select name="metode_bayar" class="form-select" required>
-                        <option value="tunai">Tunai (Cash)</option>
-                        <option value="qris">QRIS</option>
-                        <option value="transfer">Transfer Bank</option>
+                    <select name="metode_bayar" id="metode_bayar" class="form-select" required>
+                        <option value="tunai" {{ old('metode_bayar', 'tunai') === 'tunai' ? 'selected' : '' }}>Tunai (Cash)</option>
+                        <option value="qris" {{ old('metode_bayar') === 'qris' ? 'selected' : '' }}>QRIS</option>
+                        <option value="transfer" {{ old('metode_bayar') === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
                     </select>
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label fw-semibold">Bukti Pembayaran <span class="text-danger">*</span></label>
-                    <input type="file" name="bukti_bayar" accept="image/*" class="form-control">
+                    <label for="bukti_bayar" class="form-label fw-semibold">
+                        Bukti Pembayaran <span id="bukti-bayar-wajib" class="text-danger d-none">*</span>
+                    </label>
+                    <input type="file" name="bukti_bayar" id="bukti_bayar" accept="image/*" class="form-control">
+                    <div class="form-text">Wajib untuk QRIS atau transfer, opsional untuk tunai.</div>
+                    @error('bukti_bayar')
+                        <div class="text-danger small mt-1">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <button type="submit" class="btn btn-primary-cuy w-100 py-2">
@@ -127,3 +133,20 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    const metodeBayarTopup = document.getElementById('metode_bayar');
+    const buktiBayarTopup = document.getElementById('bukti_bayar');
+    const buktiBayarWajibTopup = document.getElementById('bukti-bayar-wajib');
+
+    function perbaruiKewajibanBuktiTopup() {
+        const wajib = ['qris', 'transfer'].includes(metodeBayarTopup.value);
+        buktiBayarTopup.required = wajib;
+        buktiBayarWajibTopup.classList.toggle('d-none', !wajib);
+    }
+
+    metodeBayarTopup.addEventListener('change', perbaruiKewajibanBuktiTopup);
+    perbaruiKewajibanBuktiTopup();
+</script>
+@endpush
