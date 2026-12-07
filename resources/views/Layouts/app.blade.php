@@ -7,7 +7,7 @@
     <title>@yield('title', 'Dashboard') - Cuciin.Cuy</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('assets/images/favicon.ico') }}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d6efd'/%3E%3Crect x='12' y='9' width='40' height='46' rx='7' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cline x1='12' y1='21' x2='52' y2='21' stroke='%23ffffff' stroke-width='3.5'/%3E%3Ccircle cx='19.5' cy='15' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='26.5' cy='15' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='38' r='11' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M26.5 38c2-2.5 3.5-2.5 5.5 0s3.5 2.5 5.5 0' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 
     <!-- Local Third-Party Libraries (Template Spark Admin) -->
     <link rel="stylesheet" href="{{ asset('assets/libs/bootstrap/css/bootstrap.min.css') }}">
