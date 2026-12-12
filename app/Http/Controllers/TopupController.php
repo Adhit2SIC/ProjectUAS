@@ -89,8 +89,6 @@ class TopupController extends Controller
 
     public function verifikasi(TopupKuota $topup)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         if (in_array($topup->metode_bayar, ['qris', 'transfer'], true) && ! $topup->bukti_bayar) {
             return back()->withErrors([
                 'bukti_bayar' => 'Bukti pembayaran wajib diunggah untuk pembayaran QRIS atau transfer.',

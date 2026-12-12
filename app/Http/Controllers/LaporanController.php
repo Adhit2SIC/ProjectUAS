@@ -12,8 +12,6 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         $bulan = $request->input('bulan', now()->format('Y-m'));
         [$tahun, $bln] = explode('-', $bulan);
 
@@ -47,8 +45,6 @@ class LaporanController extends Controller
 
     public function exportPdf(Request $request)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         $bulan = $request->input('bulan', now()->format('Y-m'));
         [$tahun, $bln] = explode('-', $bulan);
 

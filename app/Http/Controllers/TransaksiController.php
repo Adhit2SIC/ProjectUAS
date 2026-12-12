@@ -222,8 +222,6 @@ class TransaksiController extends Controller
 
     public function updateStatus(Request $request, Transaksi $transaksi)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         $validated = $request->validate([
             'status_cucian' => 'required|in:Diterima,Dicuci,Disetrika,Siap Diambil,Selesai',
         ]);
@@ -245,8 +243,6 @@ class TransaksiController extends Controller
 
     public function verifikasiBayar(Transaksi $transaksi)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         $transaksi->update([
             'status_bayar' => 'Lunas',
         ]);
@@ -264,8 +260,6 @@ class TransaksiController extends Controller
 
     public function destroy(Transaksi $transaksi)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         DB::transaction(function () use ($transaksi) {
             if ($transaksi->metode_bayar === 'kuota' && $transaksi->user) {
                 $transaksi->user->increment('sisa_kuota_kg', $transaksi->total_berat_kg);

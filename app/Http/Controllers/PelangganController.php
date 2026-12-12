@@ -4,14 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class PelangganController extends Controller
 {
     public function index(Request $request)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         $search = $request->input('search');
 
         $pelanggan = User::where('peran', 'pelanggan')
@@ -30,15 +27,11 @@ class PelangganController extends Controller
 
     public function edit(User $pelanggan)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         return view('pelanggan.edit', compact('pelanggan'));
     }
 
     public function update(Request $request, User $pelanggan)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         $validated = $request->validate([
             'name'          => 'required|string|max:100',
             'email'         => 'required|email|unique:users,email,' . $pelanggan->id,
@@ -54,8 +47,6 @@ class PelangganController extends Controller
 
     public function destroy(User $pelanggan)
     {
-        abort_if(Auth::user()->peran !== 'admin', 403);
-
         $nama = $pelanggan->name;
         $pelanggan->delete();
 

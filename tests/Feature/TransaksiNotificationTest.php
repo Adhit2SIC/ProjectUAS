@@ -59,6 +59,19 @@ class TransaksiNotificationTest extends TestCase
         $this->assertSame(0, Notifikasi::count());
     }
 
+    public function test_customer_cannot_update_transaction_status(): void
+    {
+        $customer = User::factory()->create(['peran' => 'pelanggan']);
+        $transaksi = $this->createTransaction($customer);
+
+        $response = $this->actingAs($customer)->patch(route('transaksi.status', $transaksi), [
+            'status_cucian' => 'Dicuci',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertSame(0, Notifikasi::count());
+    }
+
     private function createTransaction(?User $customer = null): Transaksi
     {
         return Transaksi::create([

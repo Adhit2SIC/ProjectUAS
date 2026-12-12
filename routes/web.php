@@ -24,22 +24,26 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('layanan', LayananController::class)->except(['show']);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
-    Route::resource('transaksi', TransaksiController::class)->except(['edit', 'update']);
-    Route::patch('/transaksi/{transaksi}/status', [TransaksiController::class, 'updateStatus'])->name('transaksi.status');
-    Route::patch('/transaksi/{transaksi}/verifikasi-bayar', [TransaksiController::class, 'verifikasiBayar'])->name('transaksi.verifikasi_bayar');
+    Route::resource('transaksi', TransaksiController::class)->except(['edit', 'update', 'destroy']);
 
     Route::get('/topup', [TopupController::class, 'index'])->name('topup.index');
     Route::post('/topup', [TopupController::class, 'store'])->name('topup.store');
-    Route::patch('/topup/{topup}/verifikasi', [TopupController::class, 'verifikasi'])->name('topup.verifikasi');
-
-    Route::resource('pelanggan', PelangganController::class)->except(['create', 'store', 'show']);
-
-    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
-    Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
     Route::get('/transaksi/{transaksi}/pdf', [LaporanController::class, 'notaPdf'])->name('transaksi.pdf');
     Route::get('/nota-terakhir/pdf', [LaporanController::class, 'notaTerakhirPdf'])->name('transaksi.pdf_terakhir');
+
+    Route::middleware('admin')->group(function () {
+        Route::resource('layanan', LayananController::class)->except(['show']);
+        Route::resource('pelanggan', PelangganController::class)->except(['create', 'store', 'show']);
+
+        Route::delete('/transaksi/{transaksi}', [TransaksiController::class, 'destroy'])->name('transaksi.destroy');
+        Route::patch('/transaksi/{transaksi}/status', [TransaksiController::class, 'updateStatus'])->name('transaksi.status');
+        Route::patch('/transaksi/{transaksi}/verifikasi-bayar', [TransaksiController::class, 'verifikasiBayar'])->name('transaksi.verifikasi_bayar');
+        Route::patch('/topup/{topup}/verifikasi', [TopupController::class, 'verifikasi'])->name('topup.verifikasi');
+
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
+    });
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
