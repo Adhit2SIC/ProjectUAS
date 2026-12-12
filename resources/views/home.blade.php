@@ -91,6 +91,13 @@
             padding-bottom: 1.5rem;
         }
 
+        .navbar-minimal > .container {
+            width: 100%;
+            max-width: 1100px;
+            margin-inline: auto;
+            padding-inline: 3rem;
+        }
+
         .brand-icon {
             width: 36px;
             height: 36px;
@@ -113,6 +120,31 @@
 
         .navbar-minimal .nav-link:hover {
             color: var(--cuy-blue);
+        }
+
+        @media (min-width: 992px) {
+            .navbar-minimal .navbar-brand {
+                transform: translateX(2rem);
+            }
+        }
+
+        /* Mobile: menu di kiri */
+        @media (max-width: 991.98px) {
+            .navbar-minimal .navbar-collapse {
+                padding-top: 0.75rem;
+            }
+
+            .navbar-minimal .navbar-nav {
+                width: 100%;
+                margin-left: 0 !important;
+                margin-right: auto !important;
+                align-items: flex-start;
+                padding-left: 0.25rem;
+            }
+
+            .navbar-minimal .nav-link {
+                padding: 0.55rem 0.25rem;
+            }
         }
 
         /* Pill Announcement Badge */
@@ -148,6 +180,8 @@
             z-index: 2;
             padding-top: 2.5rem;
             padding-bottom: 3.5rem;
+            max-width: 1200px;
+             margin-inline: auto;
         }
 
         .hero-title {
@@ -310,6 +344,10 @@
                 padding-bottom: 1rem;
             }
 
+            .navbar-minimal > .container {
+                padding-inline: 1rem;
+            }
+
             .hero-section {
                 padding-top: 1.5rem;
                 padding-bottom: 2.5rem;
@@ -365,6 +403,13 @@
                 flex-shrink: 0;
                 margin-top: 0.1rem;
             }
+            .navbar-minimal .container {
+            width: calc(100% - 2rem, 1200px);
+            margin-inline: auto;
+        }
+        .navbar-minimal .container {
+        width: calc(100% - 2rem);
+        }
         }
     </style>
 </head>

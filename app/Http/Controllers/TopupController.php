@@ -21,13 +21,13 @@ class TopupController extends Controller
 
     public function index()
     {
-        $user   = Auth::user();
+        $user = Auth::user();
         $pakets = self::daftarPaket();
 
         $riwayat = TopupKuota::with('user')
             ->when($user->peran !== 'admin', fn ($q) => $q->where('user_id', $user->id))
             ->orderBy('id', 'desc')
-            ->get();
+            ->paginate(10);
 
         $pelanggan = $user->peran === 'admin'
             ? User::where('peran', 'pelanggan')->orderBy('name', 'asc')->get()
@@ -38,20 +38,20 @@ class TopupController extends Controller
 
     public function store(Request $request)
     {
-        $user   = Auth::user();
+        $user = Auth::user();
         $pakets = collect(self::daftarPaket());
 
         $rules = [
-            'paket_kg'     => 'required|in:5,10,25',
+            'paket_kg' => 'required|in:5,10,25',
             'metode_bayar' => 'required|in:tunai,qris,transfer',
-            'bukti_bayar'  => 'required_if:metode_bayar,qris,transfer|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'bukti_bayar' => 'required_if:metode_bayar,qris,transfer|image|mimes:jpg,jpeg,png,webp|max:3072',
         ];
 
         if ($user->peran === 'admin') {
             $rules['user_id'] = 'required|exists:users,id';
         }
 
-        $validated    = $request->validate($rules, [
+        $validated = $request->validate($rules, [
             'bukti_bayar.required_if' => 'Bukti pembayaran wajib diunggah untuk pembayaran QRIS atau transfer.',
             'bukti_bayar.image' => 'Bukti pembayaran harus berupa file gambar (JPG/PNG/WEBP).',
             'bukti_bayar.max' => 'Ukuran bukti pembayaran maksimal 3 MB.',
@@ -63,18 +63,18 @@ class TopupController extends Controller
             ? $request->file('bukti_bayar')->store('bukti_topup', 'public')
             : null;
 
-        $status    = ($user->peran === 'admin' || $validated['metode_bayar'] === 'tunai') ? 'Berhasil' : 'Menunggu Verifikasi';
-        $kodeTopup = 'TOP-' . now()->format('Ymd') . '-' . str_pad(TopupKuota::whereDate('created_at', today())->count() + 1, 3, '0', STR_PAD_LEFT);
+        $status = ($user->peran === 'admin' || $validated['metode_bayar'] === 'tunai') ? 'Berhasil' : 'Menunggu Verifikasi';
+        $kodeTopup = 'TOP-'.now()->format('Ymd').'-'.str_pad(TopupKuota::whereDate('created_at', today())->count() + 1, 3, '0', STR_PAD_LEFT);
 
         DB::transaction(function () use ($kodeTopup, $targetMember, $paketDipilih, $validated, $pathBukti, $status) {
             TopupKuota::create([
-                'kode_topup'   => $kodeTopup,
-                'user_id'      => $targetMember->id,
-                'jumlah_kg'    => $paketDipilih['kg'],
-                'total_bayar'  => $paketDipilih['harga'],
+                'kode_topup' => $kodeTopup,
+                'user_id' => $targetMember->id,
+                'jumlah_kg' => $paketDipilih['kg'],
+                'total_bayar' => $paketDipilih['harga'],
                 'metode_bayar' => $validated['metode_bayar'],
-                'bukti_bayar'  => $pathBukti,
-                'status'       => $status,
+                'bukti_bayar' => $pathBukti,
+                'status' => $status,
             ]);
 
             if ($status === 'Berhasil') {
@@ -101,6 +101,12 @@ class TopupController extends Controller
             DB::transaction(function () use ($topup) {
                 $topup->update(['status' => 'Berhasil']);
                 $topup->user->increment('sisa_kuota_kg', $topup->jumlah_kg);
+
+                Notifikasi::create([
+                    'user_id' => $topup->user_id,
+                    'judul'   => 'Top Up Saldo Kuota Berhasil',
+                    'pesan'   => "Top-up {$topup->kode_topup} sebesar {$topup->jumlah_kg} Kg telah diverifikasi dan ditambahkan ke saldo Anda.",
+                ]);
             });
         }
 

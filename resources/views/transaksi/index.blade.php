@@ -152,6 +152,15 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
-</div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="small text-muted">
+                Menampilkan {{ $transaksi->firstItem() ?? 0 }}–{{ $transaksi->lastItem() ?? 0 }} dari {{ $transaksi->total() }} data
+            </div>
+            <div>
+                {{ $transaksi->links() }}
+            </div>
+        </div>
+
+    </div> {{-- Penutup card-body --}}
+</div> {{-- Penutup card --}}
 @endsection

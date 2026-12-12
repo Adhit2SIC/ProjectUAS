@@ -1,15 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\LayananController;
-use App\Http\Controllers\TransaksiController;
-use App\Http\Controllers\TopupController;
-use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LaporanController;
-
+use App\Http\Controllers\LayananController;
+use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\TopupController;
+use App\Http\Controllers\TransaksiController;
+use App\Models\Notifikasi;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -19,7 +19,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.post');
-    
+
 });
 
 Route::middleware('auth')->group(function () {
@@ -45,3 +45,11 @@ Route::middleware('auth')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+Route::post('/notifikasi/read-all', function () {
+    Notifikasi::where('user_id', auth()->id())
+        ->where('is_read', false)
+        ->update(['is_read' => true]);
+
+    return back();
+})->name('notifikasi.readAll');

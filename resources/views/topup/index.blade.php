@@ -34,20 +34,19 @@
                         </select>
                     </div>
                 @endif
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Pilih Paket Kuota <span class="text-danger">*</span></label>
-                    @foreach($pakets as $pkt)
-                        <div class="form-check p-3 border rounded-3 mb-2">
-                            <input class="form-check-input ms-0 me-2" type="radio" name="paket_kg"
-                                   id="pkt_{{ $pkt['kg'] }}" value="{{ $pkt['kg'] }}" {{ $loop->first ? 'checked' : '' }}>
-                            <label class="form-check-label d-flex justify-content-between w-100 fw-semibold" for="pkt_{{ $pkt['kg'] }}">
-                                <span>{{ $pkt['label'] }}</span>
-                                <span class="text-primary">Rp {{ number_format($pkt['harga'], 0, ',', '.') }}</span>
-                            </label>
-                        </div>
-                    @endforeach
-                </div>
+<div class="mb-3">
+    <label class="form-label fw-semibold">Pilih Paket Kuota <span class="text-danger">*</span></label>
+    @foreach($pakets as $pkt)
+        <div class="form-check d-flex align-items-center gap-3 p-3 border rounded-3 mb-2" style="cursor: pointer;">
+            <input class="form-check-input m-0 flex-shrink-0" type="radio" name="paket_kg"
+                id="pkt_{{ $pkt['kg'] }}" value="{{ $pkt['kg'] }}" {{ $loop->first ? 'checked' : '' }}>
+            <label class="form-check-label d-flex justify-content-between align-items-center w-100 fw-semibold mb-0" for="pkt_{{ $pkt['kg'] }}" style="cursor: pointer;">
+                <span>{{ $pkt['label'] }}</span>
+                <span class="text-primary">Rp {{ number_format($pkt['harga'], 0, ',', '.') }}</span>
+            </label>
+        </div>
+    @endforeach
+</div>
 
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Metode Pembayaran <span class="text-danger">*</span></label>

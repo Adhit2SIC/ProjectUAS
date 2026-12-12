@@ -49,37 +49,73 @@
         <button class="navbar-action-btn me-1" aria-label="Toggle Fullscreen" id="btn-fullscreen" title="Layar Penuh">
             <i class="bi bi-arrows-fullscreen"></i>
         </button>
+        <!-- Notification Dropdown -->
+        <div class="dropdown me-1">
+            <button class="navbar-action-btn position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="notif-dropdown" title="Notifikasi">
+                <i class="bi bi-bell"></i>
+                @if(($unreadNotifCount ?? 0) > 0)
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                        {{ $unreadNotifCount }}
+                    </span>
+                @endif
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-0 overflow-hidden" aria-labelledby="notif-dropdown" style="width: 300px; max-height: 360px; overflow-y: auto;">
+                <li class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center" style="background-color: #f0f6ff;">
+                    <span class="fw-bold small text-primary">Notifikasi</span>
+                    @if(($unreadNotifCount ?? 0) > 0)
+                        <form action="{{ route('notifikasi.readAll') }}" method="POST" class="m-0">
+                            @csrf
+                            <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small">Tandai dibaca</button>
+                        </form>
+                    @endif
+                </li>
+
+                @forelse($notifikasis ?? [] as $notif)
+                    <li class="px-3 py-2 border-bottom {{ $notif->is_read ? 'bg-white' : 'bg-primary bg-opacity-10' }}">
+                        <div class="fw-semibold small text-dark">{{ $notif->judul }}</div>
+                        <div class="text-muted small text-wrap lh-sm mt-1">{{ $notif->pesan }}</div>
+                        <div class="text-secondary mt-1" style="font-size: 0.7rem;">{{ $notif->created_at->diffForHumans() }}</div>
+                    </li>
+                @empty
+                    <li class="p-4 text-center text-muted small">Belum ada notifikasi</li>
+                @endforelse
+            </ul>
+        </div>
 
         <!-- Profile Dropdown -->
        <div class="dropdown ms-2">
-    <button class="navbar-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="profile-dropdown">
-        <span class="navbar-profile-name d-none d-md-inline">{{ auth()->user()->name ?? 'Admin 01' }}</span>
-        <i class="bi bi-chevron-down navbar-profile-caret"></i>
-    </button>
-    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown" style="min-width: 240px;">
-        <li class="dropdown-header text-wrap lh-sm">Halo, {{ auth()->user()->name ?? 'Pengguna' }}!</li>
-        <li>
-            <span class="dropdown-item-text small text-muted">
-                Peran: <strong class="text-primary text-capitalize">{{ auth()->user()->peran ?? 'admin' }}</strong>
-            </span>
-        </li>
-        @if((auth()->user()->peran ?? 'admin') === 'pelanggan')
-        <li>
-            <span class="dropdown-item-text small text-muted">
-                Sisa Kuota: <strong class="text-primary">{{ number_format(auth()->user()->sisa_kuota_kg ?? 0, 2) }} Kg</strong>
-            </span>
-        </li>
-        @endif
-        <li><hr class="dropdown-divider"></li>
-        <li>
-            <form action="{{ route('logout') }}" method="POST" class="m-0">
-                @csrf
-                <button type="submit" class="dropdown-item text-danger">
-                    <i class="bi bi-box-arrow-right"></i> Logout
-                </button>
-            </form>
-        </li>
-    </ul>
-</div>
-    </div>
+            <button class="navbar-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="profile-dropdown">
+                <span class="navbar-profile-name d-none d-md-inline">{{ auth()->user()->name ?? 'Admin 01' }}</span>
+                <i class="bi bi-chevron-down navbar-profile-caret"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile shadow-sm border-0 rounded-4 p-0 overflow-hidden" aria-labelledby="profile-dropdown" style="width: 240px;">
+                <li class="px-3 py-2 border-bottom text-wrap lh-sm" style="background-color: #f0f6ff;">
+                    <span class="small text-uppercase fw-bold text-primary">
+                        Halo, {{ auth()->user()->name ?? 'Pengguna' }}!
+                    </span>
+                </li>
+                <li class="pt-1">
+                    <span class="dropdown-item-text small text-muted">
+                        Peran: <strong class="text-primary text-capitalize">{{ auth()->user()->peran ?? 'admin' }}</strong>
+                    </span>
+                </li>
+                @if((auth()->user()->peran ?? 'admin') === 'pelanggan')
+                <li>
+                    <span class="dropdown-item-text small text-muted">
+                        Sisa Kuota: <strong class="text-primary">{{ number_format(auth()->user()->sisa_kuota_kg ?? 0, 2) }} Kg</strong>
+                    </span>
+                </li>
+                @endif
+                <li><hr class="dropdown-divider my-1"></li>
+                <li class="p-1">
+                    <form action="{{ route('logout') }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="dropdown-item rounded-3 text-danger">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
 </header>

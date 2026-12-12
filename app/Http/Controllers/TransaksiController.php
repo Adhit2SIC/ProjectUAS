@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DetailTransaksi;
 use App\Models\Layanan;
+use App\Models\Notifikasi;
 use App\Models\Transaksi;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -36,7 +37,8 @@ class TransaksiController extends Controller
                 return $q->where('status_cucian', $status);
             })
             ->orderBy('id', 'desc')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('transaksi.index', compact('transaksi', 'search', 'status'));
     }
@@ -230,6 +232,14 @@ class TransaksiController extends Controller
             'status_cucian' => $validated['status_cucian'],
         ]);
 
+        if ($transaksi->user_id) {
+            Notifikasi::create([
+                'user_id' => $transaksi->user_id,
+                'judul' => 'Status Cucian Diperbarui',
+                'pesan' => "Pesanan {$transaksi->kode_transaksi} saat ini berstatus: {$validated['status_cucian']}.",
+            ]);
+        }
+
         return back()->with('success', "Status nota {$transaksi->kode_transaksi} diubah menjadi {$validated['status_cucian']}.");
     }
 
@@ -240,6 +250,14 @@ class TransaksiController extends Controller
         $transaksi->update([
             'status_bayar' => 'Lunas',
         ]);
+
+        if ($transaksi->user_id) {
+            Notifikasi::create([
+                'user_id' => $transaksi->user_id,
+                'judul' => 'Pembayaran Diverifikasi',
+                'pesan' => "Pembayaran untuk nota {$transaksi->kode_transaksi} telah diverifikasi Lunas.",
+            ]);
+        }
 
         return back()->with('success', "Pembayaran nota {$transaksi->kode_transaksi} berhasil diverifikasi Lunas!");
     }
