@@ -106,7 +106,7 @@
                                 <td>
                                     <span class="badge {{ $rw->status === 'Berhasil' ? 'bg-success' : 'bg-warning text-dark' }}">{{ $rw->status }}</span>
                                     @if($rw->bukti_bayar)
-                                        <a href="{{ asset('storage/' . $rw->bukti_bayar) }}" target="_blank" class="d-block small mt-1">Bukti</a>
+                                        <a href="{{ route('topup.bukti_bayar', $rw->id) }}" target="_blank" class="d-block small mt-1">Bukti</a>
                                     @endif
                                 </td>
                                 @if(auth()->user()->peran === 'admin')

@@ -25,6 +25,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+    Route::get('/transaksi/{transaksi}/status', [TransaksiController::class, 'statusJson'])->name('transaksi.status.json');
+    Route::get('/transaksi/{transaksi}/foto-cucian', [TransaksiController::class, 'fotoCucian'])->name('transaksi.foto_cucian');
+    Route::get('/transaksi/{transaksi}/bukti-bayar', [TransaksiController::class, 'buktiBayar'])->name('transaksi.bukti_bayar');
+    Route::get('/topup/{topup}/bukti-bayar', [TopupController::class, 'buktiBayar'])->name('topup.bukti_bayar');
     Route::resource('transaksi', TransaksiController::class)->except(['edit', 'update', 'destroy']);
 
     Route::get('/topup', [TopupController::class, 'index'])->name('topup.index');
@@ -50,7 +54,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::post('/notifikasi/read-all', function () {
+Route::middleware('auth')->post('/notifikasi/read-all', function () {
     Notifikasi::where('user_id', auth()->id())
         ->where('is_read', false)
         ->update(['is_read' => true]);

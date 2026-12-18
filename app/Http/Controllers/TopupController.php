@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Notifikasi;
 use App\Models\TopupKuota;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class TopupController extends Controller
 {
@@ -60,7 +62,7 @@ class TopupController extends Controller
         $targetMember = $user->peran === 'admin' ? User::findOrFail($validated['user_id']) : $user;
 
         $pathBukti = $request->hasFile('bukti_bayar')
-            ? $request->file('bukti_bayar')->store('bukti_topup', 'public')
+            ? $request->file('bukti_bayar')->store('bukti_topup', 'local')
             : null;
 
         $status = ($user->peran === 'admin' || $validated['metode_bayar'] === 'tunai') ? 'Berhasil' : 'Menunggu Verifikasi';
@@ -95,19 +97,39 @@ class TopupController extends Controller
             ]);
         }
 
-        if ($topup->status !== 'Berhasil') {
-            DB::transaction(function () use ($topup) {
-                $topup->update(['status' => 'Berhasil']);
-                $topup->user->increment('sisa_kuota_kg', $topup->jumlah_kg);
+        DB::transaction(function () use ($topup) {
+            $lockedTopup = TopupKuota::whereKey($topup->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedTopup->status !== 'Berhasil') {
+                $lockedTopup->update(['status' => 'Berhasil']);
+                $lockedTopup->user->increment('sisa_kuota_kg', $lockedTopup->jumlah_kg);
 
                 Notifikasi::create([
-                    'user_id' => $topup->user_id,
-                    'judul'   => 'Top Up Saldo Kuota Berhasil',
-                    'pesan'   => "Top-up {$topup->kode_topup} sebesar {$topup->jumlah_kg} Kg telah diverifikasi dan ditambahkan ke saldo Anda.",
+                    'user_id' => $lockedTopup->user_id,
+                    'judul' => 'Top Up Saldo Kuota Berhasil',
+                    'pesan' => "Top-up {$lockedTopup->kode_topup} sebesar {$lockedTopup->jumlah_kg} Kg telah diverifikasi dan ditambahkan ke saldo Anda.",
                 ]);
-            });
-        }
+            }
+        });
 
         return back()->with('success', "Top-up {$topup->kode_topup} diverifikasi & saldo {$topup->jumlah_kg} Kg masuk!");
+    }
+
+    public function buktiBayar(TopupKuota $topup)
+    {
+        $user = Auth::user();
+        if ($user->peran !== 'admin' && $topup->user_id !== $user->id) {
+            abort(403);
+        }
+
+        abort_unless($topup->bukti_bayar, 404);
+
+        if (Storage::disk('local')->exists($topup->bukti_bayar)) {
+            return Storage::disk('local')->response($topup->bukti_bayar);
+        }
+
+        abort_unless(Storage::disk('public')->exists($topup->bukti_bayar), 404);
+
+        return Storage::disk('public')->response($topup->bukti_bayar);
     }
 }

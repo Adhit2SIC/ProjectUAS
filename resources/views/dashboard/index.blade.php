@@ -62,13 +62,13 @@
         <div class="card card-stat h-100 d-flex flex-column justify-content-between">
             <div>
                 <div class="card-header">
-                    <span class="stat-label">{{ $peran === 'admin' ? 'Siap Diambil' : 'Cucian Selesai' }}</span>
+                    <span class="stat-label">Cucian Selesai</span>
                     <span class="cuy-icon-box"><i class="bi bi-stars fs-5"></i></span>
                 </div>
                 <div class="stat-value">{{ $stats['siap_diambil'] }} <span class="fs-6 fw-normal text-muted">Nota</span></div>
                 <div class="mt-2 small text-primary fw-semibold">
                     <i class="bi bi-people-fill me-1"></i>
-                    <span>{{ $peran === 'admin' ? $stats['total_pelanggan'] . ' Pelanggan terdaftar' : 'Siap diambil di gerai' }}</span>
+                    <span>{{ $peran === 'admin' ? $stats['total_pelanggan'] . ' Pelanggan terdaftar' : 'Sudah selesai diproses' }}</span>
                 </div>
             </div>
         </div>

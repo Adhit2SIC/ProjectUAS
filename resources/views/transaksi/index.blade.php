@@ -19,7 +19,7 @@
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div class="d-flex flex-wrap gap-2">
             @php
-                $daftarStatus = ['', 'Diterima', 'Dicuci', 'Disetrika', 'Siap Diambil', 'Selesai'];
+                $daftarStatus = ['', 'Diterima', 'Dicuci', 'Dikeringkan', 'Selesai'];
             @endphp
             @foreach($daftarStatus as $st)
                 <a href="{{ route('transaksi.index', array_filter(['status' => $st, 'search' => $search])) }}"
@@ -109,7 +109,7 @@
                                     <select name="status_cucian" onchange="this.form.submit()"
                                             class="form-select form-select-sm fw-semibold"
                                             style="min-width: 145px; border-color: #bfdbfe; background-color: #eff6ff; color: #0d6efd;">
-                                        @foreach(['Diterima', 'Dicuci', 'Disetrika', 'Siap Diambil', 'Selesai'] as $opsiStatus)
+                                        @foreach(['Diterima', 'Dicuci', 'Dikeringkan', 'Selesai'] as $opsiStatus)
                                             <option value="{{ $opsiStatus }}" {{ $trx->status_cucian === $opsiStatus ? 'selected' : '' }}>
                                                 {{ $opsiStatus }}
                                             </option>

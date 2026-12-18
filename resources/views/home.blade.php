@@ -550,7 +550,7 @@
                         <strong>Cuciin.Cuy</strong> dirancang untuk mengatasi pencatatan manual dengan dokumentasi kondisi pakaian, catatan preferensi pewangi/bahan khusus, serta nota transaksi digital berformat PDF. Untuk memesan atau memantau status cucian, silakan masuk ke <a href="{{ route('login') }}" class="text-primary fw-semibold text-decoration-none">dashboard akun</a>.
                     </p>
 
-                    <!-- Tahapan Pengerjaan Sesuai Proposal (Diterima -> Dicuci -> Dikeringkan -> Selesai) -->
+                    <!-- Tahapan pengerjaan cucian -->
                     <div class="row g-2 mb-4">
                         <div class="col-6 col-sm-3">
                             <div class="laundry-step">

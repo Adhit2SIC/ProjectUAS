@@ -34,7 +34,7 @@
                                 <i class="bi bi-lightning-charge-fill"></i> EXPRESS
                             </span>
                         @endif
-                        <span class="badge cuy-pill-blue px-3 py-2 rounded-pill">{{ $transaksi->status_cucian }}</span>
+                        <span id="status-cucian" class="badge cuy-pill-blue px-3 py-2 rounded-pill">{{ $transaksi->status_cucian }}</span>
                     </div>
                     <div class="fw-bold fs-5 text-cuy-blue">{{ $transaksi->kode_transaksi }}</div>
                     <div class="small text-muted">{{ $transaksi->created_at->format('d M Y, H:i') }} WIB</div>
@@ -118,8 +118,8 @@
                         <div class="col-md-6">
                             <div class="p-2 border rounded-3 text-center">
                                 <div class="small fw-semibold text-muted mb-2">Foto Kondisi Cucian</div>
-                                <a href="{{ asset('storage/' . $transaksi->foto_cucian) }}" target="_blank">
-                                    <img src="{{ asset('storage/' . $transaksi->foto_cucian) }}" alt="Foto Cucian"
+                                <a href="{{ route('transaksi.foto_cucian', $transaksi->id) }}" target="_blank">
+                                    <img src="{{ route('transaksi.foto_cucian', $transaksi->id) }}" alt="Foto Cucian"
                                          class="img-fluid rounded" style="max-height: 180px; object-fit: cover;">
                                 </a>
                             </div>
@@ -130,8 +130,8 @@
                         <div class="col-md-6">
                             <div class="p-2 border rounded-3 text-center">
                                 <div class="small fw-semibold text-muted mb-2">Bukti Pembayaran Cashless</div>
-                                <a href="{{ asset('storage/' . $transaksi->bukti_bayar) }}" target="_blank">
-                                    <img src="{{ asset('storage/' . $transaksi->bukti_bayar) }}" alt="Bukti Bayar"
+                                <a href="{{ route('transaksi.bukti_bayar', $transaksi->id) }}" target="_blank">
+                                    <img src="{{ route('transaksi.bukti_bayar', $transaksi->id) }}" alt="Bukti Bayar"
                                          class="img-fluid rounded" style="max-height: 180px; object-fit: cover;">
                                 </a>
                             </div>
@@ -177,4 +177,28 @@
         }
     }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+    const statusUrl = @json(route('transaksi.status.json', $transaksi->id));
+    const statusElement = document.getElementById('status-cucian');
+
+    window.setInterval(async () => {
+        try {
+            const response = await fetch(statusUrl, {
+                headers: { 'Accept': 'application/json' },
+            });
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+            statusElement.textContent = data.status_cucian;
+        } catch (error) {
+            // Keep the last rendered status when the polling request fails.
+        }
+    }, 15000);
+</script>
 @endpush

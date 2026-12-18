@@ -16,7 +16,7 @@ class TransaksiController extends Controller
 {
     public function index(Request $request)
     {
-        $user   = Auth::user();
+        $user = Auth::user();
         $search = $request->input('search');
         $status = $request->input('status');
 
@@ -45,8 +45,8 @@ class TransaksiController extends Controller
 
     public function create()
     {
-        $user      = Auth::user();
-        $layanan   = Layanan::orderBy('nama_layanan', 'asc')->get();
+        $user = Auth::user();
+        $layanan = Layanan::orderBy('nama_layanan', 'asc')->get();
         $pelanggan = $user->peran === 'admin'
             ? User::where('peran', 'pelanggan')->orderBy('name', 'asc')->get()
             : collect([$user]);
@@ -59,45 +59,45 @@ class TransaksiController extends Controller
         $user = Auth::user();
 
         $rules = [
-            'items'              => 'required|array|min:1',
+            'items' => 'required|array|min:1',
             'items.*.layanan_id' => 'required|exists:layanan,id',
-            'items.*.berat_kg'   => 'required|numeric|min:0.1',
-            'metode_bayar'       => 'required|in:tunai,qris,transfer,kuota',
-            'is_express'         => 'nullable|boolean',
-            'catatan'            => 'nullable|string|max:255',
-            'foto_cucian'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
-            'bukti_bayar'        => 'required_if:metode_bayar,qris,transfer|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'items.*.berat_kg' => 'required|numeric|min:0.1',
+            'metode_bayar' => 'required|in:tunai,qris,transfer,kuota',
+            'is_express' => 'nullable|boolean',
+            'catatan' => 'nullable|string|max:255',
+            'foto_cucian' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'bukti_bayar' => 'required_if:metode_bayar,qris,transfer|image|mimes:jpg,jpeg,png,webp|max:3072',
         ];
 
         if ($user->peran === 'admin') {
             $rules['tipe_pelanggan'] = 'required|in:member,umum';
-            $rules['user_id']        = 'required_if:tipe_pelanggan,member|nullable|exists:users,id';
-            $rules['nama_umum']      = 'required_if:tipe_pelanggan,umum|nullable|string|max:100';
+            $rules['user_id'] = 'required_if:tipe_pelanggan,member|nullable|exists:users,id';
+            $rules['nama_umum'] = 'required_if:tipe_pelanggan,umum|nullable|string|max:100';
         }
 
         $validated = $request->validate($rules, [
-            'items.required'              => 'Minimal pilih 1 paket layanan.',
+            'items.required' => 'Minimal pilih 1 paket layanan.',
             'items.*.layanan_id.required' => 'Paket layanan wajib dipilih.',
-            'items.*.berat_kg.required'   => 'Berat cucian (Kg) wajib diisi.',
-            'items.*.berat_kg.min'        => 'Berat cucian minimal 0.1 Kg.',
-            'user_id.required_if'         => 'Silakan pilih pelanggan member.',
-            'nama_umum.required_if'       => 'Nama pelanggan umum wajib diisi.',
-            'foto_cucian.image'           => 'Foto cucian harus berupa file gambar (JPG/PNG/WEBP).',
-            'foto_cucian.max'             => 'Ukuran foto cucian maksimal 3 MB.',
-            'bukti_bayar.required_if'     => 'Bukti pembayaran wajib diunggah untuk pembayaran QRIS atau transfer.',
-            'bukti_bayar.image'           => 'Bukti pembayaran harus berupa file gambar (JPG/PNG/WEBP).',
-            'bukti_bayar.max'             => 'Ukuran bukti pembayaran maksimal 3 MB.',
+            'items.*.berat_kg.required' => 'Berat cucian (Kg) wajib diisi.',
+            'items.*.berat_kg.min' => 'Berat cucian minimal 0.1 Kg.',
+            'user_id.required_if' => 'Silakan pilih pelanggan member.',
+            'nama_umum.required_if' => 'Nama pelanggan umum wajib diisi.',
+            'foto_cucian.image' => 'Foto cucian harus berupa file gambar (JPG/PNG/WEBP).',
+            'foto_cucian.max' => 'Ukuran foto cucian maksimal 3 MB.',
+            'bukti_bayar.required_if' => 'Bukti pembayaran wajib diunggah untuk pembayaran QRIS atau transfer.',
+            'bukti_bayar.image' => 'Bukti pembayaran harus berupa file gambar (JPG/PNG/WEBP).',
+            'bukti_bayar.max' => 'Ukuran bukti pembayaran maksimal 3 MB.',
         ]);
 
         // Tentukan pelanggan member atau walk-in
-        $member  = null;
+        $member = null;
         $catatan = trim($validated['catatan'] ?? '');
 
         if ($user->peran === 'admin') {
             if ($validated['tipe_pelanggan'] === 'member') {
                 $member = User::findOrFail($validated['user_id']);
             } else {
-                $catatan = $validated['nama_umum'] . ($catatan !== '' ? ' | ' . $catatan : '');
+                $catatan = $validated['nama_umum'].($catatan !== '' ? ' | '.$catatan : '');
             }
         } else {
             $member = $user;
@@ -106,33 +106,33 @@ class TransaksiController extends Controller
         // Hitung rincian setiap item untuk detail_transaksi
         $totalBeratKg = 0;
         $subtotalItem = 0;
-        $detailRows   = [];
+        $detailRows = [];
 
         foreach ($validated['items'] as $item) {
-            $layanan  = Layanan::findOrFail($item['layanan_id']);
-            $berat    = (float) $item['berat_kg'];
-            $harga    = (int) $layanan->harga_per_kg;
+            $layanan = Layanan::findOrFail($item['layanan_id']);
+            $berat = (float) $item['berat_kg'];
+            $harga = (int) $layanan->harga_per_kg;
             $subtotal = (int) round($berat * $harga);
 
             $totalBeratKg += $berat;
             $subtotalItem += $subtotal;
 
             $detailRows[] = [
-                'layanan_id'   => $layanan->id,
-                'berat_kg'     => $berat,
+                'layanan_id' => $layanan->id,
+                'berat_kg' => $berat,
                 'harga_satuan' => $harga,
-                'subtotal'     => $subtotal,
+                'subtotal' => $subtotal,
             ];
         }
 
         // Hitung biaya layanan Express (+50% dari subtotal)
-        $isExpress    = $request->boolean('is_express');
+        $isExpress = $request->boolean('is_express');
         $biayaExpress = $isExpress ? (int) round($subtotalItem * 0.5) : 0;
         $totalTagihan = $subtotalItem + $biayaExpress;
 
         // Cek saldo kuota jika metode bayar = kuota
         if ($validated['metode_bayar'] === 'kuota') {
-            if (!$member) {
+            if (! $member) {
                 return back()->withInput()->withErrors([
                     'metode_bayar' => 'Pembayaran potong kuota hanya berlaku untuk pelanggan member terdaftar.',
                 ]);
@@ -140,18 +140,18 @@ class TransaksiController extends Controller
 
             if ((float) $member->sisa_kuota_kg < $totalBeratKg) {
                 return back()->withInput()->withErrors([
-                    'metode_bayar' => "Kuota {$member->name} tidak cukup (Sisa: " . number_format($member->sisa_kuota_kg, 2) . " Kg, Butuh: " . number_format($totalBeratKg, 2) . " Kg).",
+                    'metode_bayar' => "Kuota {$member->name} tidak cukup (Sisa: ".number_format($member->sisa_kuota_kg, 2).' Kg, Butuh: '.number_format($totalBeratKg, 2).' Kg).',
                 ]);
             }
         }
 
         // Upload foto cucian & bukti bayar (jika ada)
         $pathFotoCucian = $request->hasFile('foto_cucian')
-            ? $request->file('foto_cucian')->store('cucian', 'public')
+            ? $request->file('foto_cucian')->store('cucian', 'local')
             : null;
 
         $pathBuktiBayar = $request->hasFile('bukti_bayar')
-            ? $request->file('bukti_bayar')->store('bukti_bayar', 'public')
+            ? $request->file('bukti_bayar')->store('bukti_bayar', 'local')
             : null;
 
         // Tentukan status pembayaran otomatis
@@ -163,9 +163,9 @@ class TransaksiController extends Controller
         }
 
         // Generate kode nota unik: TRX-YYYYMMDD-001
-        $tanggalKode   = now()->format('Ymd');
+        $tanggalKode = now()->format('Ymd');
         $urutanHariIni = Transaksi::whereDate('created_at', today())->count() + 1;
-        $kodeTransaksi = 'TRX-' . $tanggalKode . '-' . str_pad($urutanHariIni, 3, '0', STR_PAD_LEFT);
+        $kodeTransaksi = 'TRX-'.$tanggalKode.'-'.str_pad($urutanHariIni, 3, '0', STR_PAD_LEFT);
 
         $transaksi = DB::transaction(function () use (
             $member, $metodeBayar, $isExpress, $biayaExpress,
@@ -178,26 +178,26 @@ class TransaksiController extends Controller
 
             $trx = Transaksi::create([
                 'kode_transaksi' => $kodeTransaksi,
-                'user_id'        => $member?->id,
-                'metode_bayar'   => $metodeBayar,
-                'is_express'     => $isExpress,
-                'biaya_express'  => $biayaExpress,
+                'user_id' => $member?->id,
+                'metode_bayar' => $metodeBayar,
+                'is_express' => $isExpress,
+                'biaya_express' => $biayaExpress,
                 'total_berat_kg' => $totalBeratKg,
-                'total_harga'    => $metodeBayar === 'kuota' ? $biayaExpress : $totalTagihan,
-                'status_cucian'  => 'Diterima',
-                'catatan'        => $catatan !== '' ? $catatan : null,
-                'foto_cucian'    => $pathFotoCucian,
-                'bukti_bayar'    => $pathBuktiBayar,
-                'status_bayar'   => $statusBayar,
+                'total_harga' => $metodeBayar === 'kuota' ? $biayaExpress : $totalTagihan,
+                'status_cucian' => 'Diterima',
+                'catatan' => $catatan !== '' ? $catatan : null,
+                'foto_cucian' => $pathFotoCucian,
+                'bukti_bayar' => $pathBuktiBayar,
+                'status_bayar' => $statusBayar,
             ]);
 
             foreach ($detailRows as $row) {
                 DetailTransaksi::create([
                     'transaksi_id' => $trx->id,
-                    'layanan_id'   => $row['layanan_id'],
-                    'berat_kg'     => $row['berat_kg'],
+                    'layanan_id' => $row['layanan_id'],
+                    'berat_kg' => $row['berat_kg'],
                     'harga_satuan' => $row['harga_satuan'],
-                    'subtotal'     => $row['subtotal'],
+                    'subtotal' => $row['subtotal'],
                 ]);
             }
 
@@ -220,10 +220,60 @@ class TransaksiController extends Controller
         return view('transaksi.show', compact('transaksi'));
     }
 
+    public function statusJson(Transaksi $transaksi)
+    {
+        $user = Auth::user();
+        if ($user->peran !== 'admin' && $transaksi->user_id !== $user->id) {
+            abort(403);
+        }
+
+        return response()->json([
+            'status_cucian' => $transaksi->status_cucian,
+            'status_bayar' => $transaksi->status_bayar,
+        ]);
+    }
+
+    public function fotoCucian(Transaksi $transaksi)
+    {
+        $this->authorizeAttachment($transaksi);
+
+        abort_unless($transaksi->foto_cucian, 404);
+
+        return $this->privateFileResponse('local', $transaksi->foto_cucian);
+    }
+
+    public function buktiBayar(Transaksi $transaksi)
+    {
+        $this->authorizeAttachment($transaksi);
+
+        abort_unless($transaksi->bukti_bayar, 404);
+
+        return $this->privateFileResponse('local', $transaksi->bukti_bayar);
+    }
+
+    private function authorizeAttachment(Transaksi $transaksi): void
+    {
+        $user = Auth::user();
+        if ($user->peran !== 'admin' && $transaksi->user_id !== $user->id) {
+            abort(403);
+        }
+    }
+
+    private function privateFileResponse(string $disk, string $path)
+    {
+        if (Storage::disk($disk)->exists($path)) {
+            return Storage::disk($disk)->response($path);
+        }
+
+        abort_unless(Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->response($path);
+    }
+
     public function updateStatus(Request $request, Transaksi $transaksi)
     {
         $validated = $request->validate([
-            'status_cucian' => 'required|in:Diterima,Dicuci,Disetrika,Siap Diambil,Selesai',
+            'status_cucian' => 'required|in:Diterima,Dicuci,Dikeringkan,Selesai',
         ]);
 
         $transaksi->update([
@@ -266,9 +316,11 @@ class TransaksiController extends Controller
             }
 
             if ($transaksi->foto_cucian) {
+                Storage::disk('local')->delete($transaksi->foto_cucian);
                 Storage::disk('public')->delete($transaksi->foto_cucian);
             }
             if ($transaksi->bukti_bayar) {
+                Storage::disk('local')->delete($transaksi->bukti_bayar);
                 Storage::disk('public')->delete($transaksi->bukti_bayar);
             }
 
